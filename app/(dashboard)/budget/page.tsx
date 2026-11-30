@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Modal } from '@/components/ui/Modal';
+import { Badge } from '@/components/ui/Badge';
 import { useApp } from '@/lib/AppContext';
 
 export default function BudgetPage() {
@@ -52,11 +53,14 @@ export default function BudgetPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-text-contrast)] tracking-tight">
-            Monthly Budget Allocations
-          </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-0.5 font-mono">
-            Set category limits, monitor utilization, and avoid end-of-month financial strain
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[var(--color-text-contrast)] tracking-tight">
+              Monthly Budget Limits
+            </h1>
+            <span className="sample-badge">[Sample data]</span>
+          </div>
+          <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-0.5">
+            Set category limits, monitor spending pace, and prevent month-end cash crunches
           </p>
         </div>
       </div>
@@ -64,176 +68,169 @@ export default function BudgetPage() {
       {/* Overview Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="p-5 border-[var(--color-card-border)] bg-[var(--color-card)]">
-          <span className="text-xs font-semibold text-[var(--color-text-muted)] font-mono uppercase">Total Budget Cap</span>
-          <div className="text-2xl font-bold text-[var(--color-text-contrast)] mt-1.5 font-mono">
+          <span className="text-xs font-medium text-[var(--color-text-secondary)]">Total Monthly Budget</span>
+          <div className="text-2xl font-bold text-[var(--color-text-contrast)] mt-1.5 tabular-nums">
             {formatCurrency(totalBudgetLimit)}
           </div>
-          <span className="text-[11px] text-[var(--color-text-secondary)] mt-1 block font-mono">
+          <span className="text-[11px] text-[var(--color-text-muted)] mt-1 block">
             Across {budgetCategories.length} categories
           </span>
         </Card>
 
         <Card className="p-5 border-[var(--color-card-border)] bg-[var(--color-card)]">
-          <span className="text-xs font-semibold text-[var(--color-text-muted)] font-mono uppercase">Total Budget Spent</span>
-          <div className="text-2xl font-bold text-[var(--color-negative)] mt-1.5 font-mono">
+          <span className="text-xs font-medium text-[var(--color-text-secondary)]">Total Spent So Far</span>
+          <div className="text-2xl font-bold text-[var(--color-negative)] mt-1.5 tabular-nums">
             {formatCurrency(budgetSpent)}
           </div>
-          <span className="text-[11px] text-[var(--color-text-secondary)] mt-1 block font-mono">
-            {overallUtilization}% of total allowance ceiling
+          <span className="text-[11px] text-[var(--color-text-muted)] mt-1 block">
+            {overallUtilization}% of total limit
           </span>
         </Card>
 
         <Card className="p-5 border-[var(--color-card-border)] bg-[var(--color-card)]">
-          <span className="text-xs font-semibold text-[var(--color-text-muted)] font-mono uppercase">Remaining Buffer</span>
-          <div className="text-2xl font-bold text-[var(--color-primary)] mt-1.5 font-mono">
+          <span className="text-xs font-medium text-[var(--color-text-secondary)]">Remaining Budget Buffer</span>
+          <div className="text-2xl font-bold text-[var(--color-primary)] mt-1.5 tabular-nums">
             {formatCurrency(Math.max(0, totalBudgetLimit - budgetSpent))}
           </div>
-          <span className="text-[11px] text-[var(--color-positive)] font-medium mt-1 block font-mono">
-            Safe remaining allocation
+          <span className="text-[11px] text-[var(--color-positive)] font-medium mt-1 block">
+            Safe remaining buffer
           </span>
         </Card>
       </div>
 
       {/* Warning Alert if categories are exceeding or near cap */}
       {warningCategories.length > 0 && (
-        <div className="p-4 rounded-2xl bg-[var(--color-warning-bg)] border border-[var(--color-warning)]/30 text-[var(--color-text-contrast)] space-y-2">
-          <div className="flex items-center gap-2 text-[var(--color-warning)] font-bold text-xs uppercase font-mono">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[var(--color-warning-bg)] border border-[var(--color-warning)]/30 text-[var(--color-text-contrast)] space-y-2">
+          <div className="flex items-center gap-2 text-[var(--color-warning)] font-bold text-xs uppercase tracking-wide">
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>High Burn Rate Warning</span>
+            <span>Budget Alert: Categories Near or Over Limit</span>
           </div>
-          <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
-            The following categories have consumed 85% or more of their monthly cap:{' '}
-            <strong className="text-[var(--color-text-contrast)]">
-              {warningCategories.map((c) => c.category).join(', ')}
-            </strong>
-            . Consider shifting non-essential dining to mess meals or adjusting caps below.
+          <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] leading-relaxed">
+            {warningCategories.map((c) => c.category).join(', ')} has used over 85% of allocated funds with 8 days remaining in November.
+            Review discretionary spending or reallocate limits below.
           </p>
         </div>
       )}
 
-      {/* Category Envelopes Grid */}
+      {/* Category Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {budgetCategories.map((cat) => {
           const pct = cat.allocated > 0 ? Math.round((cat.spent / cat.allocated) * 100) : 0;
           const isOver = pct >= 100;
           const isWarning = pct >= 85 && !isOver;
-          const remaining = cat.allocated - cat.spent;
+          const remaining = Math.max(0, cat.allocated - cat.spent);
 
           return (
             <Card
               key={cat.category}
-              className="p-5 border-[var(--color-card-border)] bg-[var(--color-card)] flex flex-col justify-between space-y-4"
+              className="p-5 border-[var(--color-card-border)] bg-[var(--color-card)] flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-start justify-between mb-2">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2.5">
                     <span
-                      className="w-3.5 h-3.5 rounded-lg shrink-0"
+                      className="w-3.5 h-3.5 rounded-full"
                       style={{ backgroundColor: cat.color }}
                     />
-                    <h3 className="font-bold text-[var(--color-text-contrast)] text-sm">{cat.category}</h3>
+                    <h4 className="font-bold text-sm text-[var(--color-text-contrast)]">
+                      {cat.category}
+                    </h4>
                   </div>
 
-                  <button
-                    onClick={() => handleEditAllocation(cat.category, cat.allocated)}
-                    className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-surface)] rounded-lg transition-colors cursor-pointer"
-                    title="Edit category cap"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {isOver ? (
+                      <Badge variant="rose" size="sm">Over Budget</Badge>
+                    ) : isWarning ? (
+                      <Badge variant="amber" size="sm">Near Limit</Badge>
+                    ) : (
+                      <Badge variant="emerald" size="sm">On Track</Badge>
+                    )}
+
+                    <button
+                      onClick={() => handleEditAllocation(cat.category, cat.allocated)}
+                      className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] rounded-lg hover:bg-[var(--color-surface)] transition-colors cursor-pointer"
+                      title="Edit Category Limit"
+                      aria-label={`Edit ${cat.category} budget limit`}
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex justify-between items-baseline mb-2 font-mono">
-                  <span className="text-xl font-bold text-[var(--color-text-contrast)]">
-                    {formatCurrency(cat.spent)}
-                  </span>
-                  <span className="text-xs text-[var(--color-text-muted)]">
-                    of {formatCurrency(cat.allocated)} cap
-                  </span>
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[var(--color-text-secondary)]">Spent: <strong className="text-[var(--color-text-contrast)] tabular-nums">{formatCurrency(cat.spent)}</strong></span>
+                    <span className="text-[var(--color-text-secondary)]">Limit: <strong className="text-[var(--color-text-contrast)] tabular-nums">{formatCurrency(cat.allocated)}</strong></span>
+                  </div>
+
+                  <ProgressBar
+                    value={pct}
+                    color={
+                      isOver
+                        ? 'bg-[var(--color-negative)]'
+                        : isWarning
+                        ? 'bg-[var(--color-warning)]'
+                        : 'bg-[var(--color-primary)]'
+                    }
+                    height="md"
+                  />
+
+                  <div className="flex justify-between items-center text-[11px] pt-1 text-[var(--color-text-muted)]">
+                    <span>{pct}% utilized</span>
+                    <span>
+                      {isOver ? (
+                        <span className="text-[var(--color-negative)] font-semibold">Exceeded by {formatCurrency(cat.spent - cat.allocated)}</span>
+                      ) : (
+                        <span>{formatCurrency(remaining)} remaining</span>
+                      )}
+                    </span>
+                  </div>
                 </div>
-
-                <ProgressBar
-                  value={pct}
-                  color={
-                    isOver
-                      ? 'bg-[var(--color-negative)]'
-                      : isWarning
-                      ? 'bg-[var(--color-warning)]'
-                      : 'bg-[var(--color-primary)]'
-                  }
-                  height="md"
-                />
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-[var(--color-border)] text-xs font-mono">
-                <span
-                  className={`font-semibold ${
-                    isOver
-                      ? 'text-[var(--color-negative)]'
-                      : isWarning
-                      ? 'text-[var(--color-warning)]'
-                      : 'text-[var(--color-positive)]'
-                  }`}
-                >
-                  {isOver
-                    ? `Over by ${formatCurrency(Math.abs(remaining))}`
-                    : `${formatCurrency(remaining)} remaining`}
-                </span>
-                <span className="text-[var(--color-text-muted)] font-bold">
-                  {pct}% utilized
-                </span>
-              </div>
+              {cat.category === 'Food & Dining' && (
+                <div className="mt-3.5 pt-3 border-t border-[var(--color-border)] text-[11px] text-[var(--color-text-secondary)]">
+                  💡 52.8% of surveyed students spend most on food. Using the campus hostel mess for dinners saves ~₹500/week.
+                </div>
+              )}
             </Card>
           );
         })}
       </div>
 
-      {/* Edit Category Limit Modal */}
-      {editingCategory && (
-        <Modal
-          isOpen={true}
-          onClose={() => setEditingCategory(null)}
-          title={`Adjust Cap: ${editingCategory}`}
-          description="Update your monthly allocation for this student category."
-          maxWidth="max-w-sm"
-        >
-          <form onSubmit={handleSaveAllocation} className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
-                New Monthly Cap (₹)
-              </label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-2.5 text-[var(--color-text-muted)] font-mono text-sm">
-                  ₹
-                </span>
-                <input
-                  type="number"
-                  min="0"
-                  step="100"
-                  required
-                  value={newLimit}
-                  onChange={(e) => setNewLimit(e.target.value)}
-                  className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] font-mono"
-                />
-              </div>
-            </div>
+      {/* Edit Limit Modal */}
+      <Modal
+        isOpen={!!editingCategory}
+        onClose={() => setEditingCategory(null)}
+        title={`Adjust Limit: ${editingCategory}`}
+        description="Set a monthly allowance ceiling for this budget category."
+        maxWidth="max-w-sm"
+      >
+        <form onSubmit={handleSaveAllocation} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
+              New Monthly Limit (₹)
+            </label>
+            <input
+              type="number"
+              step="any"
+              value={newLimit}
+              onChange={(e) => setNewLimit(e.target.value)}
+              placeholder="e.g. 5000"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
+            />
+          </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[var(--color-border)]">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setEditingCategory(null)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" variant="primary" size="sm">
-                Save Limit
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
+          <div className="pt-2 flex justify-end gap-2 border-t border-[var(--color-border)]">
+            <Button variant="ghost" size="sm" type="button" onClick={() => setEditingCategory(null)}>
+              Cancel
+            </Button>
+            <Button variant="primary" size="sm" type="submit">
+              Update Limit
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

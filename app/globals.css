@@ -1,205 +1,292 @@
 @import "tailwindcss";
 
 /* =====================================================================
-   CENTRALIZED DUAL THEME SPECIFICATION
-   Student Budget Analyzer Official Identity
+   SPENDLY — BLACK, ORANGE & YELLOW DESIGN SYSTEM
+   Sleek obsidian black surfaces with vibrant orange & amber-yellow accents
    ===================================================================== */
 
 :root {
   color-scheme: dark;
 
-  /* 1. Core Brand Colors — Dark Theme Only */
-  --color-text: #b1a2f6;
-  --color-background: #050311;
-  --color-primary: #968ef0;
-  --color-secondary: #995d15;
-  --color-accent: #aaea14;
+  /* Core Surfaces — deep obsidian black layered depths */
+  --color-background: #070707;
+  --color-surface: #0f0e0d;
+  --color-surface-elevated: #171513;
+  --color-card: #11100f;
+  --color-card-border: #221d18;
+  --color-border: #1e1a16;
+  --color-border-hover: #362c22;
+  --color-border-subtle: #141210;
 
-  /* Semantic UI Tokens (Dark Mode) */
-  --color-surface: #120b18;
-  --color-surface-elevated: #1a1125;
-  --color-card: #0d0712;
-  --color-card-border: #241c3e;
-  --color-border: #1a162a;
-  --color-border-hover: #968ef0;
+  /* Typography */
+  --color-text: #f0ede8;
+  --color-text-contrast: #ffffff;
+  --color-text-secondary: #9c948b;
+  --color-text-muted: #635d56;
+  --color-text-on-primary: #070707;
+  --color-text-on-secondary: #f0ede8;
+  --color-text-on-accent: #070707;
 
-  --color-text-primary: #b1a2f6;
-  --color-text-secondary: #d4c7ff;
-  --color-text-muted: #7a6cb5;
-  --color-text-contrast: #e8def8;
-  --color-text-on-primary: #050311;
-  --color-text-on-secondary: #ffffff;
-  --color-text-on-accent: #ffffff;
+  /* Signature Accents: Vibrant Orange + Electric Yellow */
+  --color-primary: #FF7A00;
+  --color-primary-hover: #FF9500;
+  --color-primary-dim: rgba(255, 122, 0, 0.13);
+  --color-primary-glow: rgba(250, 204, 21, 0.08);
+  --color-secondary: #171513;
+  --color-accent: #FACC15;
 
-  --color-positive: #aaea14;
-  --color-positive-bg: rgba(170, 234, 20, 0.15);
-  --color-warning: #995d15;
-  --color-warning-bg: rgba(153, 93, 21, 0.15);
-  --color-negative: #ff6b6b;
-  --color-negative-bg: rgba(255, 107, 107, 0.15);
+  /* Status Colors */
+  --color-positive: #4ADE80;
+  --color-positive-bg: rgba(74, 222, 128, 0.09);
+  --color-warning: #FACC15;
+  --color-warning-bg: rgba(250, 204, 21, 0.1);
+  --color-negative: #F87171;
+  --color-negative-bg: rgba(248, 113, 113, 0.09);
 
-  --color-input-bg: #0e0814;
-  --color-input-border: #2a203a;
-  --color-focus-ring: #968ef0;
-
-  --color-chart-1: #968ef0;
-  --color-chart-2: #995d15;
-  --color-chart-3: #aaea14;
-  --color-chart-4: #b1a2f6;
-  --color-chart-5: #ff6b6b;
-
-  --color-glow: rgba(150, 142, 240, 0.25);
-  --color-accent-glow: rgba(170, 234, 20, 0.35);
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
-
-  /* 1. Core Brand Colors — Dark Theme Only */
-  --color-text: #b1a2f6;
-  --color-background: #050311;
-  --color-primary: #968ef0;
-  --color-secondary: #995d15;
-  --color-accent: #aaea14;
-
-  /* Semantic UI Tokens (Dark Mode) */
-  --color-surface: #120b18;
-  --color-surface-elevated: #1a1125;
-  --color-card: #0d0712;
-  --color-card-border: #241c3e;
-  --color-border: #1a162a;
-  --color-border-hover: #968ef0;
-
-  --color-text-primary: #b1a2f6;
-  --color-text-secondary: #d4c7ff;
-  --color-text-muted: #7a6cb5;
-  --color-text-contrast: #e8def8;
-  --color-text-on-primary: #050311;
-  --color-text-on-secondary: #ffffff;
-  --color-text-on-accent: #ffffff;
-
-  --color-positive: #aaea14;
-  --color-positive-bg: rgba(170, 234, 20, 0.15);
-  --color-warning: #995d15;
-  --color-warning-bg: rgba(153, 93, 21, 0.15);
-  --color-negative: #ff6b6b;
-  --color-negative-bg: rgba(255, 107, 107, 0.15);
-
-  --color-input-bg: #0e0814;
-  --color-input-border: #2a203a;
-  --color-focus-ring: #968ef0;
-
-  --color-chart-1: #968ef0;
-  --color-chart-2: #995d15;
-  --color-chart-3: #aaea14;
-  --color-chart-4: #b1a2f6;
-  --color-chart-5: #ff6b6b;
-
-  --color-glow: rgba(150, 142, 240, 0.25);
-  --color-accent-glow: rgba(170, 234, 20, 0.35);
+  /* Inputs */
+  --color-input-bg: #0f0e0d;
+  --color-input-border: #26211c;
+  --color-focus-ring: #FF7A00;
 }
 
 /* =====================================================================
-   GLOBAL BASE STYLES & TRANSITIONS
+   BASE STYLES
    ===================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
 
 html {
   background-color: var(--color-background);
   color: var(--color-text);
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   background-color: var(--color-background);
   color: var(--color-text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
   min-height: 100vh;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  letter-spacing: -0.01em;
 }
 
-/* Scrollbars */
+/* Selection */
+::selection {
+  background: rgba(255, 122, 0, 0.28);
+  color: var(--color-text-contrast);
+}
+
+/* Tabular nums for financial data */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+   SCROLLBARS — ultra thin, dark
+   ===================================================================== */
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-surface);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
+  background: #2b241d;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-secondary);
+  background: #FF7A00;
 }
 
-/* Common Themed Utilities */
-.bg-theme-bg { background-color: var(--color-background); }
-.bg-theme-surface { background-color: var(--color-surface); }
-.bg-theme-elevated { background-color: var(--color-surface-elevated); }
-.bg-theme-card { background-color: var(--color-card); }
-.bg-theme-primary { background-color: var(--color-primary); }
-.bg-theme-secondary { background-color: var(--color-secondary); }
-.bg-theme-accent { background-color: var(--color-accent); }
+/* =====================================================================
+   UTILITY CLASSES
+   ===================================================================== */
 
-.text-theme-text { color: var(--color-text); }
-.text-theme-primary { color: var(--color-primary); }
-.text-theme-secondary { color: var(--color-secondary); }
-.text-theme-accent { color: var(--color-accent); }
-.text-theme-contrast { color: var(--color-text-contrast); }
-.text-theme-muted { color: var(--color-text-muted); }
-
-.border-theme-border { border-color: var(--color-border); }
-.border-theme-card { border-color: var(--color-card-border); }
-.border-theme-primary { border-color: var(--color-primary); }
-.border-theme-secondary { border-color: var(--color-secondary); }
-.border-theme-accent { border-color: var(--color-accent); }
-
-/* Glass Panels with Theme Awareness */
-.glass-panel {
-  background: var(--color-surface);
+/* Glass card */
+.glass-card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--color-card-border);
+  border-radius: 16px;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--color-border);
 }
 
-.theme-card {
+/* Photon card */
+.photon-card {
   background-color: var(--color-card);
   border: 1px solid var(--color-card-border);
-  border-radius: 1rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  border-radius: 14px;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
-.theme-card:hover {
+.photon-card:hover {
   border-color: var(--color-border-hover);
 }
 
-/* Animations */
+/* Orange-to-Yellow Gradient Utilities */
+.text-accent-gradient {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFB800 55%, #FACC15 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-accent-gradient {
+  background: linear-gradient(135deg, #FF7A00 0%, #FACC15 100%);
+}
+
+/* Badge utility */
+.sample-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.65rem;
+  font-weight: 500;
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  letter-spacing: 0.02em;
+}
+
+/* Accent dot */
+.accent-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  display: inline-block;
+}
+
+/* =====================================================================
+   TICKER / MARQUEE ANIMATION
+   ===================================================================== */
+
 @keyframes marquee {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 32s linear infinite;
+  animation: marquee 40s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
+/* =====================================================================
+   FADE / SLIDE ANIMATIONS
+   ===================================================================== */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Stagger delays */
+.delay-100 { animation-delay: 0.1s; opacity: 0; }
+.delay-200 { animation-delay: 0.2s; opacity: 0; }
+.delay-300 { animation-delay: 0.3s; opacity: 0; }
+.delay-400 { animation-delay: 0.4s; opacity: 0; }
+.delay-500 { animation-delay: 0.5s; opacity: 0; }
+.delay-600 { animation-delay: 0.6s; opacity: 0; }
+
+/* =====================================================================
+   GLOW EFFECT FOR ACCENT ELEMENTS
+   ===================================================================== */
+
+.accent-glow {
+  box-shadow: 0 0 28px rgba(255, 122, 0, 0.22), 0 0 10px rgba(250, 204, 21, 0.12);
+}
+
+.text-accent-glow {
+  text-shadow: 0 0 24px rgba(255, 122, 0, 0.45);
+}
+
+/* =====================================================================
+   GRID PATTERN BACKGROUND
+   ===================================================================== */
+
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(255,122,0,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,122,0,0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dot-bg {
+  background-image: radial-gradient(rgba(250,204,21,0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* =====================================================================
+   HORIZONTAL RULE
+   ===================================================================== */
+
+.photon-divider {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-border), transparent);
+}
+
+/* =====================================================================
+   SMOOTH TRANSITIONS
+   ===================================================================== */
+
+a, button {
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, opacity 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+/* =====================================================================
+   FOCUS STYLES
+   ===================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* =====================================================================
+   REDUCED MOTION
+   ===================================================================== */
+
 @media (prefers-reduced-motion: reduce) {
-  html, body, *, *::before, *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

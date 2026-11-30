@@ -19,8 +19,8 @@ export function ProgressBar({
 
   const heightClasses = {
     sm: 'h-1.5',
-    md: 'h-2.5',
-    lg: 'h-4',
+    md: 'h-2',
+    lg: 'h-3',
   };
 
   // Semantic color based on threshold if not explicitly provided
@@ -35,14 +35,14 @@ export function ProgressBar({
   return (
     <div className={`w-full ${className}`}>
       {showLabel && (
-        <div className="flex justify-between items-center text-xs font-mono font-medium text-[var(--color-text-secondary)] mb-1.5">
-          <span>Progress</span>
-          <span className="font-bold text-[var(--color-text-contrast)]">{Math.round(clamped)}%</span>
+        <div className="flex justify-between items-center text-xs text-[var(--color-text-secondary)] mb-1">
+          <span>Budget used</span>
+          <span className="font-semibold text-[var(--color-text)] tabular-nums">{Math.round(clamped)}%</span>
         </div>
       )}
-      <div className={`w-full bg-[var(--color-surface)] border border-[var(--color-border)]/50 rounded-full overflow-hidden ${heightClasses[height]}`}>
+      <div className={`w-full bg-[var(--color-surface-elevated)] border border-[var(--color-border)] rounded-full overflow-hidden ${heightClasses[height]}`}>
         <div
-          className={`h-full rounded-full transition-all duration-500 ease-out ${barColor}`}
+          className={`h-full rounded-full transition-all duration-300 ease-out ${barColor}`}
           style={{ width: `${clamped}%` }}
         />
       </div>

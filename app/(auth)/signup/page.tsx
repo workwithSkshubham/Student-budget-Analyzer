@@ -3,235 +3,193 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Mail, Lock, Eye, EyeOff, Building, ArrowRight } from 'lucide-react';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { ArrowUpRight } from 'lucide-react';
 import { useApp } from '@/lib/AppContext';
+
+const inputClass = (focused: boolean) =>
+  `w-full px-4 py-3 rounded-xl border text-sm text-[var(--color-text-contrast)] bg-transparent outline-none placeholder-[var(--color-text-muted)] transition-all ${
+    focused
+      ? 'border-[var(--color-primary)]/50 bg-[var(--color-surface)]'
+      : 'border-[var(--color-input-border)] bg-[var(--color-input-bg)]'
+  }`;
 
 export default function SignupPage() {
   const router = useRouter();
   const { updateUserProfile } = useApp();
 
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [college, setCollege] = useState('');
-  const [livingArrangement, setLivingArrangement] = useState<
-    'College Hostel' | 'PG / Rented Flat' | 'Living with Family'
-  >('PG / Rented Flat');
-  const [monthlyAllowance, setMonthlyAllowance] = useState('18000');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [fields, setFields] = useState({
+    fullName: '',
+    email: '',
+    college: '',
+    password: '',
+    confirmPassword: '',
+    livingArrangement: 'PG / Rented Flat' as 'College Hostel' | 'PG / Rented Flat' | 'Living with Family',
+    monthlyAllowance: '18000',
+  });
+  const [focused, setFocused] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  const set = (k: keyof typeof fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+    setFields((p) => ({ ...p, [k]: e.target.value }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-
-    if (!fullName || !email || !password || !confirmPassword) {
-      setError('Please fill in all mandatory fields.');
+    if (!fields.fullName || !fields.email || !fields.password) {
+      setError('Please fill in all required fields.');
       return;
     }
-
-    if (password !== confirmPassword) {
+    if (fields.password !== fields.confirmPassword) {
       setError('Passwords do not match.');
       return;
     }
-
-    if (password.length < 6) {
-      setError('Password should be at least 6 characters long.');
+    if (fields.password.length < 6) {
+      setError('Password must be at least 6 characters.');
       return;
     }
-
     setIsLoading(true);
-    // Update local profile state
     updateUserProfile({
-      name: fullName,
-      email,
-      college: college || 'National Institute of Technology',
-      livingArrangement,
-      monthlyAllowance: Number(monthlyAllowance) || 18000,
+      name: fields.fullName,
+      email: fields.email,
+      college: fields.college || 'National Institute of Technology',
+      livingArrangement: fields.livingArrangement,
+      monthlyAllowance: Number(fields.monthlyAllowance) || 18000,
     });
-
     setTimeout(() => {
       setIsLoading(false);
       router.push('/dashboard');
-    }, 600);
+    }, 500);
   };
 
   return (
-    <div className="max-w-xl mx-auto w-full">
-      <Card className="p-7 sm:p-9 border-[var(--color-card-border)] bg-[var(--color-card)] shadow-xl text-[var(--color-text)]">
-        <div className="text-center mb-6">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-text-contrast)] tracking-tight">
-            Create Your Student Profile
-          </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-1.5 font-mono">
-            Get personalized budgets tailored to hostel, flat, or family living
-          </p>
+    <div className="w-full max-w-md">
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text-contrast)]">
+          Create your profile
+        </h1>
+        <p className="text-sm text-[var(--color-text-muted)] mt-1.5">
+          Set up your student workspace in seconds
+        </p>
+      </div>
+
+      {error && (
+        <div className="mb-5 p-3 bg-[var(--color-negative-bg)] border border-[var(--color-negative)]/20 text-[var(--color-negative)] text-xs rounded-xl">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <input
+            type="text"
+            required
+            placeholder="Full name"
+            value={fields.fullName}
+            onChange={set('fullName')}
+            onFocus={() => setFocused('fullName')}
+            onBlur={() => setFocused(null)}
+            className={inputClass(focused === 'fullName')}
+          />
+          <input
+            type="email"
+            required
+            placeholder="Campus email"
+            value={fields.email}
+            onChange={set('email')}
+            onFocus={() => setFocused('email')}
+            onBlur={() => setFocused(null)}
+            className={inputClass(focused === 'email')}
+          />
         </div>
 
-        {error && (
-          <div className="mb-5 p-3 bg-[var(--color-negative-bg)] border border-[var(--color-negative)]/30 text-[var(--color-negative)] text-xs rounded-xl">
-            {error}
-          </div>
-        )}
+        <input
+          type="text"
+          placeholder="College / University name"
+          value={fields.college}
+          onChange={set('college')}
+          onFocus={() => setFocused('college')}
+          onBlur={() => setFocused(null)}
+          className={inputClass(focused === 'college')}
+        />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
-                Full Name *
-              </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-[var(--color-text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Aarav Sharma"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] placeholder-[var(--color-text-muted)]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
-                Student Email *
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-[var(--color-text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="email"
-                  required
-                  placeholder="aarav@campus.edu.in"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] placeholder-[var(--color-text-muted)]"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
-                College / University
-              </label>
-              <div className="relative">
-                <Building className="w-4 h-4 text-[var(--color-text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  placeholder="e.g. Delhi University / IIT Delhi"
-                  value={college}
-                  onChange={(e) => setCollege(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] placeholder-[var(--color-text-muted)]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
-                Monthly Pocket Money / Allowance (₹)
-              </label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-2.5 text-[var(--color-text-muted)] font-mono text-sm">₹</span>
-                <input
-                  type="number"
-                  min="1000"
-                  step="500"
-                  placeholder="18000"
-                  value={monthlyAllowance}
-                  onChange={(e) => setMonthlyAllowance(e.target.value)}
-                  className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] font-mono"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
-              Student Accommodation Archetype
-            </label>
-            <select
-              value={livingArrangement}
-              onChange={(e) =>
-                setLivingArrangement(
-                  e.target.value as 'College Hostel' | 'PG / Rented Flat' | 'Living with Family'
-                )
-              }
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
-            >
-              <option value="PG / Rented Flat">Private PG / Flat (Rent & Split Bills)</option>
-              <option value="College Hostel">College Hostel (Mess Included)</option>
-              <option value="Living with Family">Living with Family (Daily Commute)</option>
-            </select>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
-                Create Password *
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-[var(--color-text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] placeholder-[var(--color-text-muted)]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-pointer"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1">
-                Confirm Password *
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-[var(--color-text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  placeholder="••••••••"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] placeholder-[var(--color-text-muted)]"
-                />
-              </div>
-            </div>
-          </div>
-
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            className="w-full mt-4 font-bold justify-center"
-            disabled={isLoading}
-            icon={<ArrowRight className="w-4 h-4 ml-1" />}
+        <div className="grid grid-cols-2 gap-3">
+          <select
+            value={fields.livingArrangement}
+            onChange={set('livingArrangement')}
+            className={`${inputClass(focused === 'living')} cursor-pointer`}
+            onFocus={() => setFocused('living')}
+            onBlur={() => setFocused(null)}
           >
-            {isLoading ? 'Setting up Workspace...' : 'Register & Enter Workspace'}
-          </Button>
-        </form>
+            <option value="PG / Rented Flat">Private PG / Flat</option>
+            <option value="College Hostel">College Hostel</option>
+            <option value="Living with Family">Day Scholar</option>
+          </select>
 
-        <div className="mt-6 pt-5 border-t border-[var(--color-border)] text-center text-xs text-[var(--color-text-secondary)]">
-          Already have an account?{' '}
-          <Link href="/login" className="font-bold text-[var(--color-primary)] hover:underline">
-            Sign In Here →
-          </Link>
+          <div className={`flex items-center rounded-xl border transition-all ${focused === 'allowance' ? 'border-[var(--color-primary)]/50 bg-[var(--color-surface)]' : 'border-[var(--color-input-border)] bg-[var(--color-input-bg)]'}`}>
+            <span className="pl-4 text-[var(--color-text-muted)] text-sm font-mono shrink-0">₹</span>
+            <input
+              type="number"
+              min="1000"
+              step="500"
+              value={fields.monthlyAllowance}
+              onChange={set('monthlyAllowance')}
+              onFocus={() => setFocused('allowance')}
+              onBlur={() => setFocused(null)}
+              placeholder="Monthly"
+              className="flex-1 px-2 py-3 bg-transparent text-sm text-[var(--color-text-contrast)] outline-none tabular-nums font-mono"
+            />
+          </div>
         </div>
-      </Card>
+
+        <div className="grid grid-cols-2 gap-3">
+          <input
+            type="password"
+            required
+            placeholder="Password"
+            value={fields.password}
+            onChange={set('password')}
+            onFocus={() => setFocused('password')}
+            onBlur={() => setFocused(null)}
+            className={inputClass(focused === 'password')}
+          />
+          <input
+            type="password"
+            required
+            placeholder="Confirm password"
+            value={fields.confirmPassword}
+            onChange={set('confirmPassword')}
+            onFocus={() => setFocused('confirm')}
+            onBlur={() => setFocused(null)}
+            className={inputClass(focused === 'confirm')}
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full h-11 mt-1 rounded-xl bg-[var(--color-primary)] text-[var(--color-text-on-primary)] text-sm font-semibold hover:bg-[var(--color-primary-hover)] transition-all hover:shadow-[0_0_20px_rgba(200,230,160,0.15)] disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+        >
+          {isLoading ? (
+            <>
+              <span className="w-4 h-4 border-2 border-[var(--color-text-on-primary)]/30 border-t-[var(--color-text-on-primary)] rounded-full animate-spin" />
+              Creating workspace...
+            </>
+          ) : (
+            <>
+              Create workspace
+              <ArrowUpRight className="w-4 h-4" />
+            </>
+          )}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-xs text-[var(--color-text-muted)]">
+        Already have an account?{' '}
+        <Link href="/login" className="text-[var(--color-primary)] hover:underline font-medium">
+          Sign in
+        </Link>
+      </p>
     </div>
   );
 }

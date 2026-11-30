@@ -6,7 +6,7 @@ import {
   Receipt,
   PieChart,
   Target,
-  Bot,
+  Lightbulb,
   ArrowRight,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
@@ -17,25 +17,25 @@ export default function HowItWorksPage() {
   const steps = [
     {
       number: '01',
-      title: 'Register & Configure Student Profile',
+      title: 'Set Student Profile',
       description:
-        'Tell us whether you live in a college hostel, rented PG, or with your family, and set your regular monthly allowance or pocket money.',
+        'Tell us whether you live in a college hostel, rented PG, or with your family, and set your regular monthly allowance.',
       icon: UserCheck,
       details: [
-        'Takes under 60 seconds',
-        'Tailors rent & mess categories to your accommodation',
+        'Takes under 30 seconds',
+        'Tailors rent & mess categories to your living arrangement',
         'Zero bank account or KYC verification required',
       ],
     },
     {
       number: '02',
-      title: 'Enter Monthly Allowance or Funds',
+      title: 'Enter Monthly Allowance',
       description:
-        'Set your baseline allowance at the start of the month, whether from parents, an internship stipend, or freelance coding gigs.',
+        'Set your baseline allowance at the start of the month from parents, stipends, or part-time projects.',
       icon: Wallet,
       details: [
         'Supports multiple income sources',
-        'Automatically calculates safe daily burn rate',
+        'Calculates safe daily spending pace',
         'Establishes your monthly spending ceiling',
       ],
     },
@@ -43,7 +43,7 @@ export default function HowItWorksPage() {
       number: '03',
       title: 'Record Daily Campus Expenses',
       description:
-        'Whenever you pay via UPI QR code, grab canteen samosas, or pay for xerox prints, log it in one quick tap.',
+        'Whenever you pay via UPI QR code, grab canteen food, or pay for xerox prints, log it in one quick tap.',
       icon: Receipt,
       details: [
         'Instant modal with common student quick-tags',
@@ -55,7 +55,7 @@ export default function HowItWorksPage() {
       number: '04',
       title: 'Review Categorized Spending',
       description:
-        'Watch your expenses automatically organize into clear buckets: Rent & PG, Food & Dining, Travel & Metro, and Academic Supplies.',
+        'Watch your expenses automatically organize into clear buckets: Rent & PG, Food & Dining, Travel, and Academic Supplies.',
       icon: PieChart,
       details: [
         'Distinguishes fixed costs from flexible spending',
@@ -67,20 +67,20 @@ export default function HowItWorksPage() {
       number: '05',
       title: 'Set Monthly Budgets & Guardrails',
       description:
-        'Assign spending limits to categories like Dining or Social Outings so you don’t exhaust your money before month-end.',
+        'Assign spending limits to categories like Dining or Outings so you don’t exhaust your money before month-end.',
       icon: Target,
       details: [
         'Visual threshold alerts at 85% and 100% capacity',
-        'Dynamic safe daily burn rate indicator',
+        'Dynamic safe daily spend indicator',
         'Prevents end-of-semester financial stress',
       ],
     },
     {
       number: '06',
-      title: 'Get Intelligent Student Insights',
+      title: 'Get Helpful Student Tips',
       description:
         'Receive smart tips: when to substitute cafe deliveries for mess food, and how to save ₹2,000 before exams.',
-      icon: Bot,
+      icon: Lightbulb,
       details: [
         'Tailored recommendations based on actual records',
         'Encourages sensible habits without moralizing',
@@ -94,28 +94,28 @@ export default function HowItWorksPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
-          <Badge variant="navy">System Workflow</Badge>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-[var(--color-text-contrast)] tracking-tight">
-            How Student Budget Analyzer Works
+          <Badge variant="default">Simple Workflow</Badge>
+          <h1 className="text-4xl sm:text-5xl font-bold text-[var(--color-text-contrast)] tracking-tight">
+            How Student Budget Works
           </h1>
-          <p className="text-[var(--color-text-secondary)] text-lg leading-relaxed">
-            From the first rupee of your monthly allowance to achieving long-term campus goals,
-            here is how our structured six-step workflow brings clarity to your college finances.
+          <p className="text-[var(--color-text-secondary)] text-base sm:text-lg leading-relaxed">
+            From your first day on campus to semester finals, here is how our application brings
+            calm and control to your money.
           </p>
         </div>
 
         {/* Steps Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {steps.map((s) => {
             const Icon = s.icon;
             return (
               <Card
                 key={s.number}
-                className="p-7 border-[var(--color-card-border)] bg-[var(--color-card)] flex flex-col justify-between hover:shadow-lg transition-all"
+                className="p-7 border-[var(--color-card-border)] bg-[var(--color-card)] flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-5">
-                    <span className="text-3xl font-black font-mono text-[var(--color-primary)]">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-2xl font-bold text-[var(--color-text-muted)]">
                       {s.number}
                     </span>
                     <div className="w-10 h-10 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-primary)]">
@@ -123,44 +123,35 @@ export default function HowItWorksPage() {
                     </div>
                   </div>
 
-                  <h3 className="text-lg font-bold text-[var(--color-text-contrast)] mb-2">{s.title}</h3>
-                  <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm leading-relaxed mb-5">
+                  <h3 className="text-lg font-bold text-[var(--color-text-contrast)] mb-2">
+                    {s.title}
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] leading-relaxed mb-4">
                     {s.description}
                   </p>
 
-                  <div className="space-y-2 pt-4 border-t border-[var(--color-border)]">
+                  <ul className="space-y-1.5 pt-3 border-t border-[var(--color-border)] text-xs text-[var(--color-text-secondary)]">
                     {s.details.map((d, i) => (
-                      <div key={i} className="flex items-start gap-2 text-xs text-[var(--color-text-secondary)]">
-                        <span className="text-[var(--color-primary)] font-bold font-mono">✓</span>
+                      <li key={i} className="flex items-center gap-2">
+                        <span className="w-1 h-1 rounded-full bg-[var(--color-primary)]" />
                         <span>{d}</span>
-                      </div>
+                      </li>
                     ))}
-                  </div>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-[var(--color-border)] text-xs font-mono text-[var(--color-text-muted)]">
-                  Step {s.number} of 06
+                  </ul>
                 </div>
               </Card>
             );
           })}
         </div>
 
-        {/* CTA Banner */}
-        <div className="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-border)] p-8 sm:p-12 text-center max-w-4xl mx-auto space-y-5">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-text-contrast)]">
-            Ready to experience effortless student budgeting?
-          </h2>
-          <p className="text-[var(--color-text-secondary)] text-sm sm:text-base max-w-xl mx-auto">
-            Get started in under two minutes. No bank logins, no ads, and no complicated setup.
-          </p>
-          <div className="pt-2">
-            <Link href="/signup">
-              <Button variant="primary" size="lg" icon={<ArrowRight className="w-5 h-5 ml-1" />}>
-                Get Started Free
-              </Button>
-            </Link>
-          </div>
+        {/* CTA */}
+        <div className="text-center pt-4">
+          <Link href="/signup">
+            <Button variant="primary" size="lg" icon={<ArrowRight className="w-4 h-4 ml-1" />}>
+              Start Tracking Now
+            </Button>
+          </Link>
         </div>
       </div>
     </div>

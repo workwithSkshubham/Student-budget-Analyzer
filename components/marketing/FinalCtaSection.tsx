@@ -2,66 +2,53 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Zap } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { ArrowUpRight } from 'lucide-react';
 
 export function FinalCtaSection() {
   return (
-    <section className="py-24 bg-[var(--color-surface)] relative overflow-hidden border-t border-[var(--color-border)] text-[var(--color-text)]">
-      {/* Background ambient lighting */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-[var(--color-primary)]/10 rounded-full blur-3xl pointer-events-none" />
+    <section className="py-32 bg-[var(--color-background)] border-t border-[var(--color-border)]">
+      {/* Radial glow behind content */}
+      <div className="relative max-w-4xl mx-auto px-5 sm:px-8 text-center">
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(255,122,0,0.09) 0%, rgba(250,204,21,0.04) 45%, transparent 70%)',
+          }}
+        />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-xs font-mono font-bold text-[var(--color-primary)] uppercase tracking-wider mb-6">
-          <Zap className="w-3.5 h-3.5" />
-          <span>JOIN CAMPUS FINANCIAL CLARITY</span>
-        </div>
+        <span className="inline-block text-[11px] uppercase tracking-widest font-medium text-[var(--color-text-muted)] mb-6">
+          Start today
+        </span>
 
-        <h2 className="text-4xl sm:text-6xl font-black tracking-tight text-[var(--color-text-contrast)] uppercase leading-tight font-sans">
-          YOUR NEXT FINANCIAL <br />
-          <span className="text-[var(--color-primary)]">DECISION STARTS HERE</span>
+        <h2 className="relative text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[var(--color-text-contrast)] leading-tight mb-6">
+          Take control of your{' '}
+          <span className="text-[var(--color-primary)]">money.</span>
         </h2>
 
-        <p className="text-[var(--color-text-secondary)] text-base sm:text-xl max-w-2xl mx-auto mt-6 leading-relaxed">
-          Transform irregular pocket money and student living costs into disciplined, automated confidence. Live within your means while still enjoying college life.
+        <p className="relative text-[var(--color-text-secondary)] text-base max-w-lg mx-auto leading-relaxed mb-10">
+          Join students who finally know their safe spend limit — every single day.
         </p>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8">
-          <Link href="/signup" className="w-full sm:w-auto">
-            <Button
-              variant="primary"
-              size="lg"
-              className="w-full sm:w-auto text-base px-9 py-4 font-bold uppercase tracking-wider shadow-sm"
-              icon={<ArrowRight className="w-5 h-5 ml-1" />}
-            >
-              Get Started Free
-            </Button>
+        <div className="relative flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Link
+            href="/signup"
+            className="inline-flex items-center gap-2 h-12 px-8 rounded-xl bg-accent-gradient text-[var(--color-text-on-primary)] text-sm font-semibold hover:opacity-95 transition-all accent-glow w-full sm:w-auto justify-center"
+          >
+            Get started free
+            <ArrowUpRight className="w-4 h-4" />
           </Link>
-          <Link href="/dashboard" className="w-full sm:w-auto">
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full sm:w-auto text-base px-8 py-4 font-bold tracking-wider"
-            >
-              Launch Live Workspace
-            </Button>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center h-12 px-8 rounded-xl border border-[var(--color-border)] text-[var(--color-text)] text-sm font-medium hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface)] transition-all w-full sm:w-auto justify-center"
+          >
+            View demo →
           </Link>
         </div>
 
-        <div className="pt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-mono text-[var(--color-text-muted)]">
-          <span className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[var(--color-primary)]" />
-            100% Free For All Students
-          </span>
-          <span className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[var(--color-primary)]" />
-            No Credit Card or KYC Required
-          </span>
-          <span className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[var(--color-primary)]" />
-            Local Storage Safe & Private
-          </span>
-        </div>
+        <p className="relative mt-8 text-xs text-[var(--color-text-muted)]">
+          Free forever · No bank credentials · Private local storage
+        </p>
       </div>
     </section>
   );

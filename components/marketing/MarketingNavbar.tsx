@@ -1,22 +1,25 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, ArrowRight, Wallet } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { ThemeToggle } from '@/components/theme/ThemeToggle';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 
 export function MarketingNavbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const navLinks = [
-    { label: 'Home', href: '/' },
     { label: 'Features', href: '/features' },
     { label: 'How It Works', href: '/how-it-works' },
     { label: 'About', href: '/about' },
-    { label: 'Contact', href: '/contact' },
   ];
 
   const isActive = (href: string) => {
@@ -25,34 +28,35 @@ export function MarketingNavbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[var(--color-background)]/90 backdrop-blur-md border-b border-[var(--color-border)] transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-primary)] shadow-sm group-hover:scale-105 transition-transform">
-              <Wallet className="w-5 h-5 text-[var(--color-primary)]" />
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'bg-[rgba(8,8,8,0.92)] backdrop-blur-xl border-b border-[var(--color-border)]'
+          : 'bg-transparent'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Brand */}
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="w-7 h-7 rounded-lg bg-[var(--color-primary)] flex items-center justify-center group-hover:scale-105 transition-transform">
+              <span className="text-[var(--color-text-on-primary)] font-black text-xs tracking-tighter">S</span>
             </div>
-            <div>
-              <span className="text-lg font-black tracking-tight text-[var(--color-text-contrast)] block leading-tight">
-                Student Budget<span className="text-[var(--color-primary)]">.</span>
-              </span>
-              <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-[var(--color-text-secondary)] block">
-                FinTech Platform
-              </span>
-            </div>
+            <span className="text-sm font-semibold tracking-tight text-[var(--color-text-contrast)]">
+              Spendly
+            </span>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center gap-8">
             {navLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-3.5 py-2 text-xs uppercase tracking-wider font-mono font-semibold rounded-lg transition-colors ${
+                className={`text-xs font-medium transition-colors tracking-wide ${
                   isActive(item.href)
-                    ? 'text-[var(--color-primary)] bg-[var(--color-surface)] border border-[var(--color-border)]'
-                    : 'text-[var(--color-text)] hover:text-[var(--color-text-contrast)] hover:bg-[var(--color-surface)]'
+                    ? 'text-[var(--color-text-contrast)]'
+                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
                 }`}
               >
                 {item.label}
@@ -60,83 +64,65 @@ export function MarketingNavbar() {
             ))}
           </nav>
 
-          {/* Desktop Action CTAs & Theme Toggle */}
+          {/* Desktop CTAs */}
           <div className="hidden md:flex items-center gap-3">
-            <ThemeToggle />
-            <Link href="/login">
-              <Button variant="ghost" size="sm">
-                Login
-              </Button>
+            <Link
+              href="/login"
+              className="text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors"
+            >
+              Sign in
             </Link>
-            <Link href="/dashboard">
-              <Button
-                variant="outline"
-                size="sm"
-                className="hidden lg:inline-flex"
-              >
-                Live Demo
-              </Button>
-            </Link>
-            <Link href="/signup">
-              <Button
-                variant="primary"
-                size="sm"
-                icon={<ArrowRight className="w-4 h-4 ml-0.5" />}
-              >
-                Get Started
-              </Button>
+            <Link
+              href="/signup"
+              className="inline-flex items-center gap-1.5 h-8 px-4 rounded-lg bg-[var(--color-primary)] text-[var(--color-text-on-primary)] text-xs font-semibold hover:bg-[var(--color-primary-hover)] transition-colors"
+            >
+              Get started
+              <ArrowUpRight className="w-3 h-3" />
             </Link>
           </div>
 
-          {/* Mobile Menu Hamburger Toggle & Theme Switch */}
-          <div className="flex md:hidden items-center gap-2">
-            <ThemeToggle />
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-[var(--color-text)] hover:bg-[var(--color-surface)] rounded-xl focus:outline-none cursor-pointer border border-[var(--color-border)]"
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
+          {/* Mobile toggle */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="flex md:hidden p-2 text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors cursor-pointer"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-[var(--color-border)] bg-[var(--color-background)] px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top-2 duration-200">
-          <div className="space-y-1">
-            {navLinks.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                  isActive(item.href)
-                    ? 'bg-[var(--color-surface)] text-[var(--color-primary)] border border-[var(--color-border)]'
-                    : 'text-[var(--color-text)] hover:bg-[var(--color-surface)]'
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="pt-3 border-t border-[var(--color-border)] flex flex-col gap-2">
-            <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
-              <Button variant="outline" size="sm" className="w-full justify-center">
-                Login
-              </Button>
+        <div className="md:hidden border-t border-[var(--color-border)] bg-[var(--color-background)] px-5 pb-6 pt-4 space-y-1">
+          {navLinks.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className={`block py-2.5 text-sm font-medium transition-colors ${
+                isActive(item.href)
+                  ? 'text-[var(--color-text-contrast)]'
+                  : 'text-[var(--color-text-secondary)]'
+              }`}
+            >
+              {item.label}
             </Link>
-            <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
-              <Button variant="secondary" size="sm" className="w-full justify-center">
-                Live Demo Workspace
-              </Button>
+          ))}
+          <div className="pt-4 border-t border-[var(--color-border)] space-y-2">
+            <Link
+              href="/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block w-full text-center py-2.5 rounded-xl border border-[var(--color-border)] text-sm text-[var(--color-text)] hover:border-[var(--color-border-hover)] transition-colors"
+            >
+              Sign in
             </Link>
-            <Link href="/signup" onClick={() => setMobileMenuOpen(false)}>
-              <Button variant="primary" size="sm" className="w-full justify-center">
-                Get Started Free
-              </Button>
+            <Link
+              href="/signup"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block w-full text-center py-2.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-text-on-primary)] text-sm font-semibold hover:bg-[var(--color-primary-hover)] transition-colors"
+            >
+              Get started
             </Link>
           </div>
         </div>

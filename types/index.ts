@@ -20,6 +20,7 @@ export interface Transaction {
   paymentMethod: PaymentMethod;
   notes?: string;
   isRecurring?: boolean;
+  appSource?: string;
 }
 
 export interface BudgetCategory {
@@ -76,3 +77,23 @@ export interface ChatMessage {
   suggestedPrompts?: string[];
 }
 
+export interface ConnectedPaymentApp {
+  id: string;
+  name: string;
+  handle: string;
+  providerType: 'UPI' | 'Card' | 'Wallet';
+  connected: boolean;
+  autoSync: boolean;
+  lastSynced: string;
+  dailySpent: number;
+  monthlySpent: number;
+  badgeText: string;
+}
+
+export interface PaymentLimits {
+  perTransactionLimit: number;
+  dailyLimit: number;
+  monthlyLimit: number;
+  blockOverLimit: boolean;
+  alertAtPercent: number;
+}

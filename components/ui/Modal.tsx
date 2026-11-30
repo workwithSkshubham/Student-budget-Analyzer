@@ -38,27 +38,27 @@ export function Modal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      {/* Backdrop */}
+      {/* Soft Backdrop */}
       <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity duration-200"
+        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-200"
         onClick={onClose}
       />
 
       {/* Dialog container */}
       <div
-        className={`relative w-full ${maxWidth} bg-[var(--color-card)] rounded-2xl shadow-2xl border border-[var(--color-card-border)] text-[var(--color-text)] p-6 sm:p-7 z-10 my-8 transform transition-all duration-200 animate-in fade-in zoom-in-95`}
+        className={`relative w-full ${maxWidth} bg-[var(--color-card)] rounded-2xl shadow-2xl border border-[var(--color-card-border)] text-[var(--color-text)] p-6 sm:p-7 z-10 my-8 transition-all duration-200`}
       >
-        <div className="flex items-start justify-between mb-5 pb-3 border-b border-[var(--color-border)]">
+        <div className="flex items-start justify-between mb-4 pb-3 border-b border-[var(--color-border)]">
           <div>
-            <h3 className="text-xl font-bold text-[var(--color-text-contrast)] tracking-tight">{title}</h3>
-            {description && <p className="text-xs text-[var(--color-text-secondary)] mt-1">{description}</p>}
+            <h3 className="text-lg font-semibold text-[var(--color-text-contrast)] tracking-tight">{title}</h3>
+            {description && <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{description}</p>}
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface)] rounded-lg transition-colors cursor-pointer"
+            className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] rounded-lg transition-colors cursor-pointer"
             aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 

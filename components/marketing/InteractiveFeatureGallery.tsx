@@ -4,9 +4,12 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Bot,
   ArrowRight,
-  ShieldCheck,
+  Receipt,
+  PieChart,
+  Target,
+  GraduationCap,
+  type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -18,6 +21,7 @@ interface GalleryModule {
   shortDesc: string;
   category: string;
   route: string;
+  icon: LucideIcon;
   preview: React.ReactNode;
 }
 
@@ -27,197 +31,154 @@ export function InteractiveFeatureGallery() {
   const modules: GalleryModule[] = [
     {
       id: 'tracking',
-      tag: '01 // LEDGER',
-      title: 'Daily Expense Pulse',
+      tag: '01 / Expenses',
+      title: 'Daily Expense Logging',
       shortDesc:
-        'Fast, frictionless campus transaction logging. Seamlessly records UPI payments, canteen chai, and xerox prints with automatic category classification.',
+        'Fast, simple campus transaction entry. Records UPI payments, mess bills, and xerox prints with clear category tagging.',
       category: 'Expense Tracking',
       route: '/transactions',
+      icon: Receipt,
       preview: (
         <div className="space-y-4">
           <div className="flex items-center justify-between text-xs pb-3 border-b border-[var(--color-border)]">
-            <span className="font-mono text-[var(--color-primary)] font-bold">STATUS: LIVE LEDGER ACTIVE</span>
-            <span className="text-[var(--color-text-muted)] font-mono">November 2026</span>
+            <span className="text-[var(--color-primary)] font-semibold">Recent Campus Expenses</span>
+            <span className="sample-badge">[Sample data]</span>
           </div>
 
           <div className="space-y-2">
-            <div className="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between hover:bg-[var(--color-surface-elevated)] transition-colors">
+            <div className="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-[var(--color-negative-bg)] text-[var(--color-negative)] flex items-center justify-center font-bold text-xs">
                   -
                 </div>
                 <div>
                   <span className="text-sm font-semibold text-[var(--color-text-contrast)] block">Canteen Tea & Snacks</span>
-                  <span className="text-[10px] text-[var(--color-text-muted)] font-mono">UPI • Study Group • Food</span>
+                  <span className="text-[11px] text-[var(--color-text-muted)]">UPI • Food & Dining</span>
                 </div>
               </div>
-              <span className="text-sm font-mono font-bold text-[var(--color-negative)]">-₹185</span>
+              <span className="text-sm font-mono font-bold text-[var(--color-negative)] tabular-nums">-₹185</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between hover:bg-[var(--color-surface-elevated)] transition-colors">
+            <div className="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-[var(--color-positive-bg)] text-[var(--color-positive)] flex items-center justify-center font-bold text-xs">
                   +
                 </div>
                 <div>
-                  <span className="text-sm font-semibold text-[var(--color-text-contrast)] block">Freelance Code Fix Gig</span>
-                  <span className="text-[10px] text-[var(--color-text-muted)] font-mono">Net Banking • Senior Project</span>
+                  <span className="text-sm font-semibold text-[var(--color-text-contrast)] block">Part-time Coding Gig</span>
+                  <span className="text-[11px] text-[var(--color-text-muted)]">UPI • Freelance</span>
                 </div>
               </div>
-              <span className="text-sm font-mono font-bold text-[var(--color-positive)]">+₹4,500</span>
+              <span className="text-sm font-mono font-bold text-[var(--color-positive)] tabular-nums">+₹4,500</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between hover:bg-[var(--color-surface-elevated)] transition-colors">
+            <div className="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-[var(--color-negative-bg)] text-[var(--color-negative)] flex items-center justify-center font-bold text-xs">
                   -
                 </div>
                 <div>
-                  <span className="text-sm font-semibold text-[var(--color-text-contrast)] block">Metro Smart Card Auto-Topup</span>
-                  <span className="text-[10px] text-[var(--color-text-muted)] font-mono">UPI • Campus Transit</span>
+                  <span className="text-sm font-semibold text-[var(--color-text-contrast)] block">Metro Smart Card Recharge</span>
+                  <span className="text-[11px] text-[var(--color-text-muted)]">UPI • Transit</span>
                 </div>
               </div>
-              <span className="text-sm font-mono font-bold text-[var(--color-negative)]">-₹600</span>
+              <span className="text-sm font-mono font-bold text-[var(--color-negative)] tabular-nums">-₹600</span>
             </div>
           </div>
 
           <div className="pt-2 flex justify-between items-center text-xs text-[var(--color-text-secondary)]">
-            <span>Running Campus Balance</span>
-            <span className="text-[var(--color-primary)] font-bold font-mono">₹6,115 Safe Buffer</span>
+            <span>Remaining Buffer</span>
+            <span className="text-[var(--color-primary)] font-bold font-mono tabular-nums">₹6,115</span>
           </div>
         </div>
       ),
     },
     {
       id: 'budget',
-      tag: '02 // ARMOR',
-      title: 'Smart Category Envelopes',
+      tag: '02 / Limits',
+      title: 'Category Budget Limits',
       shortDesc:
-        'Prevents end-of-month panic. Set dynamic caps on dining and social outings while protecting fixed hostel rent and tuition obligations.',
-      category: 'Budgeting Guardrails',
+        'Prevents month-end panic. Set limits on food, mess, and outings while protecting fixed rent and travel commitments.',
+      category: 'Budget Limits',
       route: '/budget',
+      icon: PieChart,
       preview: (
         <div className="space-y-4">
           <div className="flex items-center justify-between text-xs pb-3 border-b border-[var(--color-border)]">
-            <span className="font-mono text-[var(--color-primary)] font-bold">MONTHLY ALLOCATION STATUS</span>
-            <span className="text-[var(--color-text-muted)] font-mono">66% Utilized</span>
+            <span className="text-[var(--color-primary)] font-semibold">Monthly Budget Status</span>
+            <span className="sample-badge">[Sample data]</span>
           </div>
 
           <div className="space-y-3">
             <div>
               <div className="flex justify-between text-xs mb-1">
                 <span className="font-semibold text-[var(--color-text-contrast)]">Hostel Rent & PG Mess (₹6,500)</span>
-                <span className="text-[var(--color-text-muted)] font-mono">100% (Settled)</span>
+                <span className="text-[var(--color-text-muted)]">100% (Settled)</span>
               </div>
-              <ProgressBar value={100} height="sm" />
+              <ProgressBar value={100} height="sm" color="bg-[var(--color-positive)]" />
             </div>
 
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="font-semibold text-[var(--color-text-contrast)]">Canteen & Mess Dinners (₹4,005 / ₹4,500)</span>
-                <span className="text-[var(--color-warning)] font-mono font-bold">89% (Nearing Cap)</span>
+                <span className="font-semibold text-[var(--color-text-contrast)]">Food & Mess Dinners (₹4,005 / ₹4,500)</span>
+                <span className="text-[var(--color-warning)] font-bold">89% (Nearing limit)</span>
               </div>
-              <ProgressBar value={89} height="sm" />
+              <ProgressBar value={89} height="sm" color="bg-[var(--color-warning)]" />
             </div>
 
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="font-semibold text-[var(--color-text-contrast)]">Books & Stationery (₹450 / ₹1,500)</span>
-                <span className="text-[var(--color-positive)] font-mono font-bold">30% (Safe)</span>
+                <span className="font-semibold text-[var(--color-text-contrast)]">Transit & Metro (₹600 / ₹1,200)</span>
+                <span className="text-[var(--color-text-muted)]">50% (On track)</span>
               </div>
-              <ProgressBar value={30} height="sm" />
+              <ProgressBar value={50} height="sm" color="bg-[var(--color-primary)]" />
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-xs text-[var(--color-text-secondary)] flex items-center justify-between">
-            <span>Total Monthly Limit</span>
-            <span className="font-mono font-bold text-[var(--color-text-contrast)]">₹18,000 Cap</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'analytics',
-      tag: '03 // RADAR',
-      title: 'Burn Velocity Radar',
-      shortDesc:
-        'Granular visual intelligence. Reveals whether you spend more on weekdays or weekend cafe outings, preventing mid-semester dry spells.',
-      category: 'Visual Analytics',
-      route: '/analytics',
-      preview: (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs pb-3 border-b border-[var(--color-border)]">
-            <span className="font-mono text-[var(--color-primary)] font-bold">DAILY OUTFLOW DISCIPLINE</span>
-            <span className="text-[var(--color-text-muted)] font-mono">₹764/Day Target</span>
-          </div>
-
-          <div className="grid grid-cols-7 gap-2 text-center py-2">
-            {[
-              { d: 'M', h: '60%', a: '₹680' },
-              { d: 'T', h: '25%', a: '₹120' },
-              { d: 'W', h: '40%', a: '₹260' },
-              { d: 'T', h: '15%', a: '₹90' },
-              { d: 'F', h: '45%', a: '₹340' },
-              { d: 'S', h: '35%', a: '₹210' },
-              { d: 'S', h: '30%', a: '₹150' },
-            ].map((col, i) => (
-              <div key={i} className="flex flex-col items-center gap-1.5">
-                <div className="w-full h-20 bg-[var(--color-surface)] rounded-lg flex items-end justify-center p-1 border border-[var(--color-border)]">
-                  <div
-                    className="w-full bg-[var(--color-primary)] rounded-md transition-all duration-500"
-                    style={{ height: col.h }}
-                  />
-                </div>
-                <span className="font-mono text-[10px] text-[var(--color-text-muted)] font-bold">{col.d}</span>
-                <span className="font-mono text-[9px] text-[var(--color-text-secondary)]">{col.a}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="pt-2 flex justify-between items-center text-xs text-[var(--color-text-secondary)]">
-            <span>Average Daily Spend</span>
-            <span className="text-[var(--color-text-contrast)] font-bold font-mono">₹264/Day (41% under cap)</span>
+          <div className="p-3 rounded-xl bg-[var(--color-warning-bg)] border border-[var(--color-warning)]/30 text-xs text-[var(--color-text-contrast)]">
+            ⚠️ Food & Dining is at 89%. Switching to hostel mess for dinners saves ~₹500.
           </div>
         </div>
       ),
     },
     {
       id: 'goals',
-      tag: '04 // VAULT',
-      title: 'Target Savings Vaults',
+      tag: '03 / Goals',
+      title: 'Savings Goals',
       shortDesc:
-        'Ring-fence money for coding laptops, hackathons, and semester trips without feeling guilty about daily spending.',
-      category: 'Savings Goals',
+        'Set dedicated milestones for coding laptops, road trips, and semester supplies without giving up daily coffee.',
+      category: 'Savings Targets',
       route: '/goals',
+      icon: Target,
       preview: (
         <div className="space-y-4">
           <div className="flex items-center justify-between text-xs pb-3 border-b border-[var(--color-border)]">
-            <span className="font-mono text-[var(--color-primary)] font-bold">ACTIVE STUDENT VAULTS (4)</span>
-            <span className="text-[var(--color-text-muted)] font-mono">Total Saved: ₹52,700</span>
+            <span className="text-[var(--color-primary)] font-semibold">Active Student Targets</span>
+            <span className="sample-badge">[Sample data]</span>
           </div>
 
           <div className="space-y-3">
             <div className="p-3.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-2">
-              <div className="flex justify-between items-center text-xs font-semibold">
-                <span className="text-[var(--color-text-contrast)]">Coding Laptop Upgrade</span>
-                <span className="text-[var(--color-primary)] font-mono font-bold">62% (₹34,000 / ₹55,000)</span>
+              <div className="flex justify-between items-center text-xs">
+                <span className="font-bold text-[var(--color-text-contrast)]">Coding Laptop Upgrade</span>
+                <span className="font-mono text-[var(--color-primary)] font-bold tabular-nums">₹34,000 / ₹55,000</span>
               </div>
-              <ProgressBar value={62} height="sm" />
-              <div className="flex justify-between text-[11px] text-[var(--color-text-muted)] font-mono">
-                <span>Target: April 2027</span>
-                <span>₹21,000 to go</span>
+              <ProgressBar value={62} height="sm" color="bg-[var(--color-primary)]" />
+              <div className="flex justify-between text-[11px] text-[var(--color-text-muted)]">
+                <span>62% funded</span>
+                <span>Target: June 2027</span>
               </div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-2">
-              <div className="flex justify-between items-center text-xs font-semibold">
-                <span className="text-[var(--color-text-contrast)]">Semester End Trip (Goa)</span>
-                <span className="text-[var(--color-primary)] font-mono font-bold">63% (₹7,500 / ₹12,000)</span>
+              <div className="flex justify-between items-center text-xs">
+                <span className="font-bold text-[var(--color-text-contrast)]">Semester Break Trip</span>
+                <span className="font-mono text-[var(--color-primary)] font-bold tabular-nums">₹7,500 / ₹12,000</span>
               </div>
-              <ProgressBar value={63} height="sm" />
-              <div className="flex justify-between text-[11px] text-[var(--color-text-muted)] font-mono">
-                <span>Target: Dec 2026</span>
-                <span>₹4,500 to go</span>
+              <ProgressBar value={62} height="sm" color="bg-[var(--color-primary)]" />
+              <div className="flex justify-between text-[11px] text-[var(--color-text-muted)]">
+                <span>62% funded</span>
+                <span>Target: March 2027</span>
               </div>
             </div>
           </div>
@@ -226,74 +187,35 @@ export function InteractiveFeatureGallery() {
     },
     {
       id: 'planner',
-      tag: '05 // ROADMAP',
-      title: 'Academic Term Planner',
+      tag: '04 / Planner',
+      title: 'Semester Schedule',
       shortDesc:
-        'Map out semester tuition fees, hostel caution deposits, and exam registrations across all 12 months in advance.',
-      category: 'Academic Year Roadmap',
+        'Keep track of big academic deadlines: semester tuition, caution deposits, and festival bus tickets.',
+      category: 'Semester Planning',
       route: '/planner',
+      icon: GraduationCap,
       preview: (
         <div className="space-y-4">
           <div className="flex items-center justify-between text-xs pb-3 border-b border-[var(--color-border)]">
-            <span className="font-mono text-[var(--color-primary)] font-bold">TERM 2026-2027 TIMELINE</span>
-            <span className="text-[var(--color-text-muted)] font-mono">₹89,500 Planned</span>
+            <span className="text-[var(--color-primary)] font-semibold">Academic Commitments</span>
+            <span className="sample-badge">[Sample data]</span>
           </div>
 
           <div className="space-y-2.5">
             <div className="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-[var(--color-text-contrast)] block">Semester VI Tuition Fee</span>
-                <span className="text-[10px] text-[var(--color-text-muted)] font-mono">Due: Jan 10, 2027 • Academic</span>
+                <span className="text-xs font-bold text-[var(--color-text-contrast)] block">Semester VI Tuition</span>
+                <span className="text-[10px] text-[var(--color-text-muted)]">Due: Jan 10, 2027</span>
               </div>
-              <span className="text-xs font-mono font-bold text-[var(--color-accent)]">₹42,000</span>
+              <span className="font-mono font-bold text-xs tabular-nums text-[var(--color-text-contrast)]">₹42,000</span>
             </div>
 
             <div className="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-[var(--color-text-contrast)] block">PG Flat Security Deposit</span>
-                <span className="text-[10px] text-[var(--color-text-muted)] font-mono">Due: Jul 01, 2027 • Housing</span>
+                <span className="text-xs font-bold text-[var(--color-text-contrast)] block">Hostel Caution Deposit</span>
+                <span className="text-[10px] text-[var(--color-text-muted)]">Due: Feb 01, 2027</span>
               </div>
-              <span className="text-xs font-mono font-bold text-[var(--color-accent)]">₹15,000</span>
-            </div>
-          </div>
-
-          <div className="pt-2 flex justify-between items-center text-xs text-[var(--color-text-secondary)]">
-            <span>Commitments Tracked</span>
-            <span className="text-[var(--color-text-contrast)] font-bold font-mono">5 Milestones Scheduled</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'assistant',
-      tag: '06 // CO-PILOT',
-      title: 'Contextual AI Advisor',
-      shortDesc:
-        'Smart simulated assistant providing advice on hostel budgets, ad-hoc expenses, and realistic student savings pacing.',
-      category: 'AI Assistant',
-      route: '/assistant',
-      preview: (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs pb-3 border-b border-[var(--color-border)]">
-            <span className="font-mono text-[var(--color-primary)] font-bold">ADVISOR COPILOT • ONLINE</span>
-            <span className="text-[var(--color-text-muted)] font-mono">Model: Student FinTech</span>
-          </div>
-
-          <div className="space-y-2.5 text-xs">
-            <div className="p-3 rounded-xl bg-[var(--color-primary)] text-[var(--color-text-on-primary)] max-w-xs ml-auto font-medium shadow-sm">
-              How can I save ₹2,000 before exams without cutting mess dinners?
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-contrast)] max-w-sm space-y-2">
-              <div className="flex items-center gap-1.5 text-[var(--color-primary)] font-mono font-bold text-[11px]">
-                <Bot className="w-3.5 h-3.5" />
-                <span>ADVISOR RECOMMENDATION</span>
-              </div>
-              <p className="text-[11px] text-[var(--color-text-secondary)] leading-relaxed">
-                1. Switch 3 late-night cafe delivery orders to mess food: saves ~₹650.<br />
-                2. Use the monthly student metro pass: saves ~₹250.<br />
-                3. Allocate 20% of your freelance gig honorarium: ₹1,100.
-              </p>
+              <span className="font-mono font-bold text-xs tabular-nums text-[var(--color-text-contrast)]">₹10,000</span>
             </div>
           </div>
         </div>
@@ -304,125 +226,83 @@ export function InteractiveFeatureGallery() {
   const activeModule = modules.find((m) => m.id === activeId) || modules[0];
 
   return (
-    <section className="py-20 lg:py-28 bg-[var(--color-background)] text-[var(--color-text)] relative overflow-hidden border-b border-[var(--color-border)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 pb-6 border-b border-[var(--color-border)] gap-6">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-xs font-mono font-bold text-[var(--color-primary)] uppercase tracking-wider mb-3">
-              [SYSTEM WORK GALLERY]
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-[var(--color-text-contrast)] uppercase leading-tight font-sans">
-              ENGINEERED FOR <br />
-              <span className="text-[var(--color-primary)]">COLLEGE REALITIES</span>
-            </h2>
-            <p className="text-[var(--color-text-secondary)] mt-3 text-base sm:text-lg">
-              Explore the 6 core interactive modules designed specifically for campus cashflow, shared PG rents, and hostel budgets.
-            </p>
-          </div>
-
-          <div className="hidden md:block text-right font-mono text-xs text-[var(--color-text-muted)]">
-            <span>SELECT MODULE TO TEST</span>
-            <div className="text-[var(--color-primary)] font-bold mt-1">INTERACTIVE GALLERY</div>
-          </div>
+    <section className="py-20 bg-[var(--color-background)] text-[var(--color-text)] border-t border-[var(--color-border)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl mb-12">
+          <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-primary)] block mb-1.5">
+            Feature Walkthrough
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-text-contrast)]">
+            Explore core student tools
+          </h2>
+          <p className="text-[var(--color-text-secondary)] mt-2 text-sm sm:text-base">
+            Click any feature tab to preview how it helps manage your campus money.
+          </p>
         </div>
 
-        {/* Gallery Interactive Component */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Interactive Selector List */}
+          {/* Left Column: Navigation Tabs */}
           <div className="lg:col-span-5 space-y-2.5">
-            {modules.map((mod) => {
-              const isActive = mod.id === activeId;
+            {modules.map((m) => {
+              const Icon = m.icon;
+              const isActive = m.id === activeId;
               return (
                 <button
-                  key={mod.id}
-                  onClick={() => setActiveId(mod.id)}
-                  className={`w-full text-left p-4.5 rounded-2xl transition-all duration-200 cursor-pointer flex flex-col justify-between border ${
+                  key={m.id}
+                  onClick={() => setActiveId(m.id)}
+                  className={`w-full p-4 rounded-xl text-left transition-all border cursor-pointer flex items-start gap-3.5 ${
                     isActive
-                      ? 'bg-[var(--color-surface-elevated)] border-[var(--color-primary)] shadow-lg ring-1 ring-[var(--color-primary)]/40'
+                      ? 'bg-[var(--color-card)] border-[var(--color-primary)] shadow-xs ring-1 ring-[var(--color-primary)]/30'
                       : 'bg-[var(--color-surface)] border-[var(--color-border)] hover:border-[var(--color-border-hover)]'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="font-mono text-xs font-bold text-[var(--color-primary)] tracking-widest uppercase">
-                      {mod.tag}
-                    </span>
-                    <span
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
-                        isActive
-                          ? 'bg-[var(--color-primary)] text-[var(--color-text-on-primary)] font-bold'
-                          : 'bg-[var(--color-border)] text-[var(--color-text-muted)]'
-                      }`}
-                    >
-                      {mod.category}
-                    </span>
+                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                    isActive ? 'bg-[var(--color-primary)] text-[var(--color-text-on-primary)]' : 'bg-[var(--color-card)] text-[var(--color-primary)] border border-[var(--color-border)]'
+                  }`}>
+                    <Icon className="w-4 h-4" />
                   </div>
-
-                  <h4 className="text-base font-bold text-[var(--color-text-contrast)]">
-                    {mod.title}
-                  </h4>
-
-                  <p className="text-xs text-[var(--color-text-secondary)] mt-1.5 line-clamp-2 leading-relaxed">
-                    {mod.shortDesc}
-                  </p>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-[var(--color-text-muted)]">{m.tag}</span>
+                    </div>
+                    <h3 className="text-sm font-bold text-[var(--color-text-contrast)] mt-0.5">{m.title}</h3>
+                    <p className="text-xs text-[var(--color-text-secondary)] mt-1 line-clamp-2 leading-relaxed">
+                      {m.shortDesc}
+                    </p>
+                  </div>
                 </button>
               );
             })}
           </div>
 
-          {/* Right Column: Live Interactive Viewport */}
+          {/* Right Column: Interactive Live Preview Card */}
           <div className="lg:col-span-7">
-            <div className="sticky top-24 rounded-3xl bg-[var(--color-card)] border border-[var(--color-card-border)] p-6 sm:p-8 shadow-2xl">
+            <div className="bg-[var(--color-card)] rounded-2xl border border-[var(--color-card-border)] p-6 shadow-sm">
+              <div className="flex items-center justify-between pb-4 mb-4 border-b border-[var(--color-border)]">
+                <div>
+                  <h4 className="text-base font-bold text-[var(--color-text-contrast)]">
+                    {activeModule.title}
+                  </h4>
+                  <span className="text-xs text-[var(--color-text-secondary)]">
+                    {activeModule.category}
+                  </span>
+                </div>
+                <Link href={activeModule.route}>
+                  <Button variant="outline" size="sm" icon={<ArrowRight className="w-3.5 h-3.5" />}>
+                    Open Feature
+                  </Button>
+                </Link>
+              </div>
+
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeModule.id}
-                  initial={{ opacity: 0, y: 15 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -15 }}
-                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                  className="space-y-6"
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
                 >
-                  {/* Top Bar of Active Card */}
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="font-mono text-xs font-bold text-[var(--color-primary)] uppercase tracking-wider block">
-                        MODULE TELEMETRY
-                      </span>
-                      <h3 className="text-xl sm:text-2xl font-black text-[var(--color-text-contrast)] mt-0.5">
-                        {activeModule.title}
-                      </h3>
-                    </div>
-
-                    <Link href={activeModule.route}>
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        className="text-xs font-mono"
-                        icon={<ArrowRight className="w-3.5 h-3.5 ml-0.5" />}
-                      >
-                        Open In Workspace
-                      </Button>
-                    </Link>
-                  </div>
-
-                  {/* Dynamic Interactive Component View */}
-                  <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-5 shadow-inner">
-                    {activeModule.preview}
-                  </div>
-
-                  {/* Feature Breakdown Notes */}
-                  <div className="pt-2 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between text-xs text-[var(--color-text-secondary)] gap-2">
-                    <span className="flex items-center gap-1.5 text-[var(--color-text-muted)] font-mono">
-                      <ShieldCheck className="w-4 h-4 text-[var(--color-primary)]" />
-                      Zero Bank Credentials Required • Student-First
-                    </span>
-                    <Link
-                      href={activeModule.route}
-                      className="text-[var(--color-primary)] hover:underline font-semibold flex items-center gap-1"
-                    >
-                      Explore {activeModule.category} →
-                    </Link>
-                  </div>
+                  {activeModule.preview}
                 </motion.div>
               </AnimatePresence>
             </div>

@@ -79,8 +79,8 @@ export function AddTransactionModal({ isOpen, onClose }: AddTransactionModalProp
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Record New Transaction"
-      description="Quickly record your campus expenses, mess bills, or gig allowance."
+      title="Add Transaction"
+      description="Record campus expenses, mess charges, or allowance deposits."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
@@ -119,11 +119,11 @@ export function AddTransactionModal({ isOpen, onClose }: AddTransactionModalProp
         {/* Title */}
         <div>
           <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
-            Description / Item
+            Description
           </label>
           <input
             type="text"
-            placeholder="e.g. Canteen Tea, Xerox Printouts, Flat Wi-Fi"
+            placeholder="e.g. Canteen chai, Xerox printouts, Hostel mess"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] placeholder-[var(--color-text-muted)]"
@@ -142,12 +142,11 @@ export function AddTransactionModal({ isOpen, onClose }: AddTransactionModalProp
               </span>
               <input
                 type="number"
-                step="any"
-                min="1"
                 placeholder="0.00"
+                step="any"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] font-mono"
+                className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] placeholder-[var(--color-text-muted)]"
               />
             </div>
           </div>
@@ -160,7 +159,7 @@ export function AddTransactionModal({ isOpen, onClose }: AddTransactionModalProp
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] font-mono"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             />
           </div>
         </div>
@@ -176,9 +175,9 @@ export function AddTransactionModal({ isOpen, onClose }: AddTransactionModalProp
               onChange={(e) => setCategory(e.target.value as TransactionCategory)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             >
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
                 </option>
               ))}
             </select>
@@ -193,36 +192,36 @@ export function AddTransactionModal({ isOpen, onClose }: AddTransactionModalProp
               onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             >
-              {paymentMethods.map((pm) => (
-                <option key={pm} value={pm}>
-                  {pm}
+              {paymentMethods.map((m) => (
+                <option key={m} value={m}>
+                  {m} {m === 'UPI' ? '(Most common)' : ''}
                 </option>
               ))}
             </select>
           </div>
         </div>
 
-        {/* Notes (Optional) */}
+        {/* Optional Notes */}
         <div>
           <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1">
-            Notes / Split details (Optional)
+            Notes <span className="text-[var(--color-text-muted)]">(Optional)</span>
           </label>
           <input
             type="text"
-            placeholder="e.g. Split with Rohan, paid via phonepe"
+            placeholder="e.g. Split with Rahul, GPay screenshot saved"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full px-3.5 py-2 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] placeholder-[var(--color-text-muted)]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)] placeholder-[var(--color-text-muted)]"
           />
         </div>
 
         {/* Actions */}
-        <div className="pt-3 flex items-center justify-end gap-2 border-t border-[var(--color-border)]">
-          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+        <div className="pt-2 flex justify-end gap-2.5 border-t border-[var(--color-border)]">
+          <Button variant="ghost" size="sm" type="button" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" size="sm">
-            Save Record
+          <Button variant="primary" size="sm" type="submit">
+            Save Transaction
           </Button>
         </div>
       </form>

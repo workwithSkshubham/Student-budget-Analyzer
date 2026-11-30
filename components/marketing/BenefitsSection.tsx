@@ -6,85 +6,78 @@ export function BenefitsSection() {
   const benefits = [
     {
       index: '01',
-      title: 'Track Every Outflow',
+      title: 'Fast Daily Expense Logging',
       description:
-        'Log UPI transactions, canteen meals, and cash xerox expenses in seconds. Stay aware of where your monthly allowance actually flows.',
+        'Log UPI transactions, canteen meals, and printout expenses in seconds. Stay aware of where your monthly pocket money flows.',
       icon: Eye,
-      tag: 'Real-time Awareness',
+      tag: '69.8% Most Requested',
     },
     {
       index: '02',
-      title: 'Understand Your Spending',
+      title: 'Monthly Budget & Food Alerts',
       description:
-        'Visual category breakdowns separate your essential rent and mess commitments from impulsive weekend outings and late-night food delivery.',
+        'Visual category breakdowns separate your essential rent and mess commitments from ad-hoc food delivery orders.',
       icon: TrendingUp,
-      tag: 'Clear Categorization',
+      tag: '52.8% Food Outflow',
     },
     {
       index: '03',
-      title: 'Build Better Saving Habits',
+      title: 'Student Savings Goals',
       description:
-        'Set achievable milestones for coding laptops, semester road trips, and certification exams without starving your daily student life.',
+        'Set achievable milestones for coding laptops, semester road trips, and certification exams without missing out on student life.',
       icon: PiggyBank,
-      tag: 'Targeted Milestones',
+      tag: 'Targeted Vaults',
     },
     {
       index: '04',
-      title: 'Plan Ahead With Foresight',
+      title: 'Semester Fee Planning',
       description:
         'Map out tuition deadlines, hostel caution deposits, and travel home across semesters so big payments never catch you unprepared.',
       icon: CalendarRange,
-      tag: 'Semester Preparedness',
+      tag: 'Semester Calendar',
     },
   ];
 
   return (
-    <section className="py-24 bg-[var(--color-surface)] border-t border-[var(--color-border)] text-[var(--color-text)]">
+    <section className="py-20 bg-[var(--color-surface)] border-t border-[var(--color-border)] text-[var(--color-text)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div>
-            <span className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--color-primary)] block mb-2">
-              [SYSTEM CORE VALUE] • STUDENT ADVANTAGE
+            <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-primary)] block mb-1.5">
+              Built From 53 Student Interviews
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--color-text-contrast)] tracking-tight uppercase">
-              Your Finances, Finally Under Control.
+            <h2 className="text-3xl sm:text-4xl font-bold text-[var(--color-text-contrast)] tracking-tight">
+              Designed for actual student habits
             </h2>
           </div>
           <p className="text-[var(--color-text-secondary)] text-sm sm:text-base max-w-md">
-            Designed specifically for student allowances, irregular gig incomes, and real college
-            expenses. No complex corporate finance jargon.
+            Focuses on what students asked for: fast UPI tracking, food budget warnings, and a clear daily safe spending amount.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {benefits.map((b) => {
             const Icon = b.icon;
             return (
               <Card
                 key={b.index}
-                hover
-                className="flex flex-col justify-between border-[var(--color-card-border)] bg-[var(--color-card)] transition-all duration-300 hover:-translate-y-1.5 p-7 relative group"
+                className="flex flex-col justify-between border-[var(--color-card-border)] bg-[var(--color-card)] p-6 relative group"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <span className="font-mono text-xl font-black text-[var(--color-text-muted)] group-hover:text-[var(--color-primary)] transition-colors">
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="text-lg font-bold text-[var(--color-text-muted)] group-hover:text-[var(--color-primary)] transition-colors">
                       {b.index}
                     </span>
-                    <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-primary)] group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-text-on-primary)] transition-colors">
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-primary)]">
                       <Icon className="w-5 h-5" />
                     </div>
                   </div>
 
-                  <span className="text-[10px] font-mono font-bold text-[var(--color-primary)] uppercase tracking-wider block mb-1">
+                  <span className="text-[11px] font-semibold text-[var(--color-primary)] block mb-1">
                     {b.tag}
                   </span>
-                  <h3 className="text-lg font-bold text-[var(--color-text-contrast)] mb-2">{b.title}</h3>
+                  <h3 className="text-base font-bold text-[var(--color-text-contrast)] mb-2">{b.title}</h3>
                   <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm leading-relaxed">{b.description}</p>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-[var(--color-border)] flex items-center justify-between text-[11px] font-mono text-[var(--color-text-muted)] group-hover:text-[var(--color-text-contrast)]">
-                  <span>SYSTEM FEATURE</span>
-                  <span>READY →</span>
                 </div>
               </Card>
             );

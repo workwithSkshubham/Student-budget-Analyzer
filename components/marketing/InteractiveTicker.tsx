@@ -4,24 +4,23 @@ import React from 'react';
 
 export function InteractiveTicker() {
   const tickerItems = [
-    { label: 'AVERAGE MONTHLY ALLOWANCE', val: '₹18,000' },
-    { label: 'STUDENT SAVINGS BUFFER', val: '34% RETAINED' },
-    { label: 'SAFE CAMPUS BURN CEILING', val: '₹764 / DAY' },
-    { label: 'BANK CREDENTIALS REQUIRED', val: '0 (ZERO)' },
-    { label: 'STUDENT LIVING MODES', val: 'HOSTEL • PG • DAY SCHOLAR' },
-    { label: 'ACTIVE DEMO WORKSPACE', val: 'v1.0-STABLE' },
+    { label: 'TOP EXPENSE', val: '52.8% FOOD & MESS' },
+    { label: 'UPI USAGE', val: '64.2% OF STUDENTS' },
+    { label: 'UNPLANNED SPEND', val: '81% REPORT MONTHLY OVERRUNS' },
+    { label: 'DAILY PACE', val: '₹764 / DAY SAFE LIMIT' },
+    { label: 'LIVING MODES', val: 'HOSTEL · PG · DAY SCHOLAR' },
+    { label: 'PRIVACY', val: 'LOCAL-ONLY · ZERO BANK CREDS' },
   ];
 
   return (
-    <div className="w-full bg-[var(--color-surface)] border-y border-[var(--color-border)] py-3.5 overflow-hidden select-none">
-      <div className="flex items-center gap-8 whitespace-nowrap animate-marquee">
-        {/* We repeat the ticker items twice for seamless infinite scrolling */}
+    <div className="w-full border-y border-[var(--color-border)] py-3 overflow-hidden select-none bg-[var(--color-surface)]">
+      <div className="flex items-center gap-12 whitespace-nowrap animate-marquee">
         {[...tickerItems, ...tickerItems].map((item, i) => (
-          <div key={i} className="inline-flex items-center gap-3 text-xs font-mono">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" />
-            <span className="text-[var(--color-text-secondary)] font-semibold tracking-wider">{item.label}:</span>
-            <span className="text-[var(--color-text-contrast)] font-bold">{item.val}</span>
-            <span className="text-[var(--color-text-muted)] ml-4">•</span>
+          <div key={i} className="inline-flex items-center gap-3 text-[11px] tracking-wide">
+            <span className="text-[var(--color-text-muted)] font-medium">{item.label}</span>
+            <span className="text-[var(--color-border-hover)]">—</span>
+            <span className="text-[var(--color-primary)] font-semibold">{item.val}</span>
+            <span className="text-[var(--color-border)] ml-6">·</span>
           </div>
         ))}
       </div>
