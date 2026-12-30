@@ -42,7 +42,7 @@ export function DashboardSidebar({ onCloseMobile }: DashboardSidebarProps) {
     <aside className="w-56 h-full bg-[var(--color-surface)] flex flex-col border-r border-[var(--color-border)] select-none">
       {/* Brand */}
       <div className="px-4 py-5 border-b border-[var(--color-border)]">
-        <Link href="/dashboard" className="flex items-center gap-2.5 group">
+        <Link href="/dashboard" onClick={onCloseMobile} className="flex items-center gap-2.5 group">
           <div className="w-7 h-7 rounded-lg bg-[var(--color-primary)] flex items-center justify-center group-hover:scale-105 transition-transform">
             <span className="text-[var(--color-text-on-primary)] font-black text-xs tracking-tighter">S</span>
           </div>
@@ -58,13 +58,13 @@ export function DashboardSidebar({ onCloseMobile }: DashboardSidebarProps) {
           Safe balance
         </span>
         <span
-          suppressHydrationWarning
+          
           className="text-lg font-bold text-[var(--color-primary)] tabular-nums font-mono tracking-tight"
         >
           {formatCurrency(remainingBalance)}
         </span>
         <span
-          suppressHydrationWarning
+          
           className="text-[11px] text-[var(--color-text-muted)] block mt-0.5 truncate"
         >
           {userProfile.livingArrangement}
@@ -82,6 +82,7 @@ export function DashboardSidebar({ onCloseMobile }: DashboardSidebarProps) {
               key={item.href}
               href={item.href}
               onClick={onCloseMobile}
+              aria-current={active ? 'page' : undefined}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-all ${
                 active
                   ? 'bg-[var(--color-primary-dim)] text-[var(--color-primary)] border border-[var(--color-primary)]/20'

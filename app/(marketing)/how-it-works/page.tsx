@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import {
   UserCheck,
   Wallet,
@@ -147,11 +146,9 @@ export default function HowItWorksPage() {
 
         {/* CTA */}
         <div className="text-center pt-4">
-          <Link href="/signup">
-            <Button variant="primary" size="lg" icon={<ArrowRight className="w-4 h-4 ml-1" />}>
-              Start Tracking Now
-            </Button>
-          </Link>
+          <Button href="/signup" variant="primary" size="lg" icon={<ArrowRight className="w-4 h-4 ml-1" />}>
+            Start Tracking Now
+          </Button>
         </div>
       </div>
     </div>

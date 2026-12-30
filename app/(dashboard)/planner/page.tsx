@@ -42,6 +42,7 @@ export default function PlannerPage() {
 
     setTitle('');
     setAmount('');
+    setDueDate('');
     setIsAddOpen(false);
   };
 
@@ -147,6 +148,13 @@ export default function PlannerPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border)]">
+              {filteredExpenses.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-10 px-4 text-center text-[var(--color-text-secondary)]">
+                    No commitments in this term yet. Use “Add Fee / Commitment” to schedule one.
+                  </td>
+                </tr>
+              )}
               {filteredExpenses.map((item) => (
                 <tr key={item.id} className="hover:bg-[var(--color-surface)] transition-colors">
                   <td className="py-3 px-4 font-medium text-[var(--color-text-contrast)]">{item.title}</td>
@@ -247,10 +255,11 @@ export default function PlannerPage() {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               >
                 <option value="Tuition & College Fees">Tuition & College Fees</option>
-                <option value="Hostel & Accommodation">Hostel & Accommodation</option>
-                <option value="Books & Academic Supplies">Books & Academic Supplies</option>
-                <option value="Travel Home & Transit">Travel Home & Transit</option>
-                <option value="Exam & Lab Charges">Exam & Lab Charges</option>
+                <option value="Hostel & PG Rent">Hostel & PG Rent</option>
+                <option value="Books & Supplies">Books & Supplies</option>
+                <option value="Tech & Equipment">Tech & Equipment</option>
+                <option value="Travel & Commute">Travel & Commute</option>
+                <option value="Emergency Buffer">Emergency Buffer</option>
               </select>
             </div>
           </div>

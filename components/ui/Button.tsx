@@ -1,9 +1,11 @@
 import React from 'react';
+import Link from 'next/link';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'dark' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   icon?: React.ReactNode;
+  href?: string;
 }
 
 export function Button({
@@ -12,6 +14,7 @@ export function Button({
   size = 'md',
   icon,
   className = '',
+  href,
   ...props
 }: ButtonProps) {
   const baseStyles =
@@ -38,13 +41,25 @@ export function Button({
       'bg-[var(--color-negative)] text-white hover:opacity-90 shadow-sm',
   };
 
-  return (
-    <button
-      className={`${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
-      {...props}
-    >
+  const classes = `${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`;
+  const content = (
+    <>
       {icon && <span className="shrink-0">{icon}</span>}
       {children}
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link href={href} className={classes}>
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <button className={classes} {...props}>
+      {content}
     </button>
   );
 }

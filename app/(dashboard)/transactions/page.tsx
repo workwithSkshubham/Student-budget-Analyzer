@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { useApp } from '@/lib/AppContext';
+import { CATEGORIES, PAYMENT_METHODS } from '@/lib/finance';
 import { Transaction, TransactionCategory, PaymentMethod } from '@/types';
 import { AddTransactionModal } from '@/components/dashboard/AddTransactionModal';
 import { QuickAddTransaction } from '@/components/dashboard/QuickAddTransaction';
@@ -63,25 +64,6 @@ export default function TransactionsPage() {
       });
   }, [transactions, searchTerm, selectedCategory, selectedMethod, sortField, sortOrder]);
 
-  const categories: TransactionCategory[] = [
-    'Food & Dining',
-    'Rent & Hostel',
-    'Academic & Books',
-    'Travel & Transit',
-    'Entertainment & Social',
-    'Personal Care & Health',
-    'Utilities & Subscriptions',
-    'Miscellaneous',
-  ];
-
-  const paymentMethods: PaymentMethod[] = [
-    'UPI',
-    'Cash',
-    'Debit Card',
-    'Credit Card',
-    'Net Banking',
-  ];
-
   const openEditModal = (tx: Transaction) => {
     setEditingTx(tx);
     setEditTitle(tx.title);
@@ -97,11 +79,11 @@ export default function TransactionsPage() {
     if (!editingTx) return;
 
     editTransaction(editingTx.id, {
-      title: editTitle,
-      amount: parseFloat(editAmount) || editingTx.amount,
+      title: editTitle.trim() || editingTx.title,
+      amount: parseFloat(editAmount) > 0 ? parseFloat(editAmount) : editingTx.amount,
       category: editCategory,
       paymentMethod: editPaymentMethod,
-      date: editDate,
+      date: editDate || editingTx.date,
       notes: editNotes || undefined,
     });
 
@@ -169,7 +151,7 @@ export default function TransactionsPage() {
               className="w-full px-3 py-2 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             >
               <option value="All">All Categories</option>
-              {categories.map((c) => (
+              {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
@@ -186,7 +168,7 @@ export default function TransactionsPage() {
               className="w-full px-3 py-2 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             >
               <option value="All">All Methods</option>
-              {paymentMethods.map((m) => (
+              {PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m}>
                   {m}
                 </option>
@@ -200,10 +182,14 @@ export default function TransactionsPage() {
               variant="outline"
               size="sm"
               onClick={() => {
-                if (sortField === 'date') {
-                  setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc');
-                } else {
+                // Newest -> Oldest -> Amount (high to low)
+                if (sortField === 'amount') {
                   setSortField('date');
+                  setSortOrder('desc');
+                } else if (sortOrder === 'desc') {
+                  setSortOrder('asc');
+                } else {
+                  setSortField('amount');
                   setSortOrder('desc');
                 }
               }}
@@ -380,7 +366,7 @@ export default function TransactionsPage() {
                 onChange={(e) => setEditCategory(e.target.value as TransactionCategory)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               >
-                {categories.map((c) => (
+                {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
@@ -396,7 +382,7 @@ export default function TransactionsPage() {
                 onChange={(e) => setEditPaymentMethod(e.target.value as PaymentMethod)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               >
-                {paymentMethods.map((m) => (
+                {PAYMENT_METHODS.map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>

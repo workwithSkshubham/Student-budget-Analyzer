@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { UserCheck, Wallet2, PieChart, Target, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 
 export function HowItWorksSection() {
@@ -102,11 +101,9 @@ export function HowItWorksSection() {
           <span className="text-xs sm:text-sm font-medium text-[var(--color-text-contrast)]">
             Ready to take control of your college spending?
           </span>
-          <Link href="/dashboard">
-            <Button variant="primary" size="sm" icon={<ArrowRight className="w-4 h-4" />}>
-              Open Student Demo
-            </Button>
-          </Link>
+          <Button href="/dashboard" variant="primary" size="sm" icon={<ArrowRight className="w-4 h-4" />}>
+            Open Student Demo
+          </Button>
         </div>
       </div>
     </section>

@@ -5,51 +5,56 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { AlertTriangle, Calendar, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
+import { useApp } from '@/lib/AppContext';
+import { DAYS_LEFT, formatDate, percent } from '@/lib/finance';
 
 interface NotificationsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  dismissed: boolean;
+  onDismiss: () => void;
 }
 
-export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps) {
+export function NotificationsModal({ isOpen, onClose, dismissed, onDismiss }: NotificationsModalProps) {
+  const { budgetCategories, academicExpenses, savingsGoals, formatCurrency } = useApp();
+  const food = budgetCategories.find((c) => c.category === 'Food & Dining');
+  const nextFee = academicExpenses
+    .filter((e) => e.status === 'Upcoming' && e.category === 'Tuition & College Fees')
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
+  const goal = savingsGoals[0];
+
   const notifications = [
-    {
+    food && percent(food.spent, food.allocated) >= 75 && {
       id: 'n-1',
-      type: 'warning',
       title: 'Food & Dining Budget Alert',
-      time: '2 hours ago',
-      message:
-        'You have spent 89% of your monthly food allocation. Only ₹495 remains for the last 8 days of November.',
+      time: 'This month',
+      message: `You have spent ${percent(food.spent, food.allocated)}% of your monthly food allocation. ${formatCurrency(Math.max(0, food.allocated - food.spent))} remains for the last ${DAYS_LEFT} days of November.`,
       actionLink: '/budget',
       actionLabel: 'Review Food Limit',
       icon: AlertTriangle,
       color: 'text-[var(--color-warning)] bg-[var(--color-warning-bg)] border-[var(--color-warning)]/30',
     },
-    {
+    nextFee && {
       id: 'n-2',
-      type: 'academic',
       title: 'Upcoming Semester Commitment',
-      time: 'Yesterday',
-      message:
-        'Semester VI Tuition & Exam Fee of ₹42,000 is scheduled for January 10, 2027.',
+      time: `Due ${formatDate(nextFee.dueDate)}`,
+      message: `${nextFee.title} of ${formatCurrency(nextFee.amount)} is scheduled for ${formatDate(nextFee.dueDate)}.`,
       actionLink: '/planner',
       actionLabel: 'Open Planner',
       icon: Calendar,
       color: 'text-[var(--color-primary)] bg-[var(--color-surface)] border-[var(--color-border)]',
     },
-    {
+    goal && {
       id: 'n-3',
-      type: 'savings',
       title: 'Savings Milestone',
-      time: '3 days ago',
-      message:
-        'Your Coding Laptop Upgrade goal has reached 61% (₹34,000 / ₹55,000).',
+      time: 'Latest',
+      message: `Your ${goal.title} goal has reached ${percent(goal.currentAmount, goal.targetAmount)}% (${formatCurrency(goal.currentAmount)} / ${formatCurrency(goal.targetAmount)}).`,
       actionLink: '/goals',
       actionLabel: 'View Goal',
       icon: CheckCircle2,
       color: 'text-[var(--color-positive)] bg-[var(--color-positive-bg)] border-[var(--color-positive)]/30',
     },
-  ];
+  ].filter((n) => !!n);
 
   return (
     <Modal
@@ -60,7 +65,10 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
       maxWidth="max-w-md"
     >
       <div className="space-y-3">
-        {notifications.map((n) => {
+        {(dismissed || notifications.length === 0) && (
+          <p className="py-6 text-center text-xs text-[var(--color-text-secondary)]">You&apos;re all caught up.</p>
+        )}
+        {!dismissed && notifications.map((n) => {
           const Icon = n.icon;
           return (
             <div
@@ -82,10 +90,12 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
               <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">{n.message}</p>
 
               <div className="pt-1 flex justify-end">
-                <Link href={n.actionLink} onClick={onClose}>
-                  <span className="text-xs font-semibold text-[var(--color-primary)] hover:underline">
-                    {n.actionLabel} →
-                  </span>
+                <Link
+                  href={n.actionLink}
+                  onClick={onClose}
+                  className="text-xs font-semibold text-[var(--color-primary)] hover:underline"
+                >
+                  {n.actionLabel} →
                 </Link>
               </div>
             </div>
@@ -93,7 +103,15 @@ export function NotificationsModal({ isOpen, onClose }: NotificationsModalProps)
         })}
 
         <div className="pt-2 text-center">
-          <Button variant="ghost" size="sm" onClick={onClose} className="text-xs">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              onDismiss();
+              onClose();
+            }}
+            className="text-xs"
+          >
             Dismiss All
           </Button>
         </div>

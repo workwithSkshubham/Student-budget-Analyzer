@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   Transaction,
   BudgetCategory,
@@ -22,6 +22,30 @@ import {
   initialConnectedApps,
   initialPaymentLimits,
 } from './data';
+import { createPersisted } from './store';
+import {
+  DAYS_ELAPSED,
+  DEMO_MONTH,
+  DEMO_TODAY,
+  checkPaymentLimits,
+  expensesIn,
+  formatDate,
+  percent,
+  sumAmounts,
+} from './finance';
+
+const profileStore = createPersisted('sba_profile', initialUserProfile);
+const transactionStore = createPersisted('sba_transactions', initialTransactions);
+const budgetStore = createPersisted('sba_budgets', initialBudgetCategories);
+const goalStore = createPersisted('sba_goals', initialSavingsGoals);
+const academicStore = createPersisted('sba_academic', initialAcademicExpenses);
+const appStore = createPersisted('sba_connected_apps', initialConnectedApps);
+const limitStore = createPersisted('sba_payment_limits', initialPaymentLimits);
+
+const newId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+const clockTime = () => new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+/** Older saved records used a shorter card name than the linked app. */
+const sourceName = (name?: string) => (name === 'HDFC Debit' ? 'HDFC Millennia Debit' : name);
 
 interface AppContextType {
   userProfile: UserProfile;
@@ -67,316 +91,118 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [userProfile, setUserProfile] = useState<UserProfile>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('sba_profile');
-        if (saved) return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return initialUserProfile;
+  const userProfile = profileStore.useValue();
+  const storedTransactions = transactionStore.useValue();
+  const storedBudgets = budgetStore.useValue();
+  const savingsGoals = goalStore.useValue();
+  const academicExpenses = academicStore.useValue();
+  const storedApps = appStore.useValue();
+  const paymentLimits = limitStore.useValue();
+
+  // Transactions are the single source of truth; every spend figure is derived from them.
+  const transactions = storedTransactions.map((t) => ({ ...t, appSource: sourceName(t.appSource) }));
+  const monthExpenses = expensesIn(transactions, DEMO_MONTH);
+
+  const budgetCategories = storedBudgets.map((b) => ({
+    ...b,
+    spent: sumAmounts(monthExpenses.filter((t) => t.category === b.category)),
+  }));
+
+  const connectedApps = storedApps.map((a) => {
+    const own = monthExpenses.filter((t) => t.appSource === a.name);
+    return {
+      ...a,
+      dailySpent: sumAmounts(own.filter((t) => t.date === DEMO_TODAY)),
+      monthlySpent: sumAmounts(own),
+    };
   });
 
-  const [transactions, setTransactions] = useState<Transaction[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('sba_transactions');
-        if (saved) return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return initialTransactions;
-  });
-
-  const [budgetCategories, setBudgetCategories] = useState<BudgetCategory[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('sba_budgets');
-        if (saved) return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return initialBudgetCategories;
-  });
-
-  const [savingsGoals, setSavingsGoals] = useState<SavingsGoal[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('sba_goals');
-        if (saved) return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return initialSavingsGoals;
-  });
-
-  const [academicExpenses, setAcademicExpenses] = useState<AcademicExpense[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('sba_academic');
-        if (saved) return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return initialAcademicExpenses;
-  });
-
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(initialChatMessages);
+  const [chatLog, setChatMessages] = useState<ChatMessage[]>(initialChatMessages);
   const [isAiTyping, setIsAiTyping] = useState(false);
+  const replyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [connectedApps, setConnectedApps] = useState<ConnectedPaymentApp[]>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('sba_connected_apps');
-        if (saved) return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return initialConnectedApps;
-  });
+  const stopTyping = () => {
+    if (replyTimer.current) clearTimeout(replyTimer.current);
+    replyTimer.current = null;
+  };
+  useEffect(() => stopTyping, []);
 
-  const [paymentLimits, setPaymentLimits] = useState<PaymentLimits>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('sba_payment_limits');
-        if (saved) return JSON.parse(saved);
-      } catch {
-        // fallback
-      }
-    }
-    return initialPaymentLimits;
-  });
+  const firstName = userProfile.name.split(' ')[0];
+  const chatMessages = chatLog.map((m) =>
+    m.id === initialChatMessages[0].id ? { ...m, text: m.text.replace('Aarav', firstName) } : m
+  );
 
-  // Save changes to localStorage
   const saveProfile = (updated: Partial<UserProfile>) => {
-    const next = { ...userProfile, ...updated };
-    setUserProfile(next);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sba_profile', JSON.stringify(next));
+    profileStore.set((prev) => ({ ...prev, ...updated }));
+    // The allowance setting drives this month's allowance deposit.
+    const allowance = updated.monthlyAllowance;
+    if (allowance && allowance > 0) {
+      transactionStore.set((list) => list.map((t) => (t.id === 'tx-2' ? { ...t, amount: allowance } : t)));
     }
   };
 
   const addTransaction = (tx: Omit<Transaction, 'id'>) => {
-    const newTx: Transaction = {
-      ...tx,
-      id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    };
-    const nextList = [newTx, ...transactions];
-    setTransactions(nextList);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sba_transactions', JSON.stringify(nextList));
-    }
-
-    if (tx.type === 'expense') {
-      setBudgetCategories((prev) => {
-        const updated = prev.map((b) =>
-          b.category === tx.category ? { ...b, spent: b.spent + tx.amount } : b
-        );
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('sba_budgets', JSON.stringify(updated));
-        }
-        return updated;
-      });
-
-      if (tx.appSource) {
-        const today = new Date().toISOString().slice(0, 10);
-        const isToday = tx.date === today;
-        setConnectedApps((prev) => {
-          const next = prev.map((a) =>
-            a.name === tx.appSource
-              ? {
-                  ...a,
-                  dailySpent: isToday ? a.dailySpent + tx.amount : a.dailySpent,
-                  monthlySpent: a.monthlySpent + tx.amount,
-                  lastSynced: 'Just now',
-                }
-              : a
-          );
-          if (typeof window !== 'undefined') {
-            localStorage.setItem('sba_connected_apps', JSON.stringify(next));
-          }
-          return next;
-        });
-      }
+    transactionStore.set((list) => [{ ...tx, id: newId('tx') }, ...list]);
+    if (tx.type === 'expense' && tx.appSource) {
+      appStore.set((apps) => apps.map((a) => (a.name === tx.appSource ? { ...a, lastSynced: 'Just now' } : a)));
     }
   };
 
   const editTransaction = (id: string, updated: Partial<Transaction>) => {
-    const oldTx = transactions.find((t) => t.id === id);
-    if (!oldTx) return;
-    const newTx: Transaction = { ...oldTx, ...updated };
-
-    const nextList = transactions.map((t) => (t.id === id ? newTx : t));
-    setTransactions(nextList);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sba_transactions', JSON.stringify(nextList));
-    }
-
-    // Reconcile budget category spent totals when amount, category, or type changes
-    if (
-      oldTx.amount !== newTx.amount ||
-      oldTx.category !== newTx.category ||
-      oldTx.type !== newTx.type
-    ) {
-      setBudgetCategories((prev) => {
-        const nextBudgets = prev.map((b) => {
-          let spent = b.spent;
-          if (oldTx.type === 'expense' && b.category === oldTx.category) {
-            spent = Math.max(0, spent - oldTx.amount);
-          }
-          if (newTx.type === 'expense' && b.category === newTx.category) {
-            spent += newTx.amount;
-          }
-          return spent !== b.spent ? { ...b, spent } : b;
-        });
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('sba_budgets', JSON.stringify(nextBudgets));
-        }
-        return nextBudgets;
-      });
-    }
+    transactionStore.set((list) => list.map((t) => (t.id === id ? { ...t, ...updated } : t)));
   };
 
   const deleteTransaction = (id: string) => {
-    const target = transactions.find((t) => t.id === id);
-    const nextList = transactions.filter((t) => t.id !== id);
-    setTransactions(nextList);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sba_transactions', JSON.stringify(nextList));
-    }
-
-    if (target && target.type === 'expense') {
-      setBudgetCategories((prev) => {
-        const updated = prev.map((b) =>
-          b.category === target.category
-            ? { ...b, spent: Math.max(0, b.spent - target.amount) }
-            : b
-        );
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('sba_budgets', JSON.stringify(updated));
-        }
-        return updated;
-      });
-
-      if (target.appSource) {
-        const today = new Date().toISOString().slice(0, 10);
-        const isToday = target.date === today;
-        setConnectedApps((prev) => {
-          const next = prev.map((a) =>
-            a.name === target.appSource
-              ? {
-                  ...a,
-                  dailySpent: isToday ? Math.max(0, a.dailySpent - target.amount) : a.dailySpent,
-                  monthlySpent: Math.max(0, a.monthlySpent - target.amount),
-                }
-              : a
-          );
-          if (typeof window !== 'undefined') {
-            localStorage.setItem('sba_connected_apps', JSON.stringify(next));
-          }
-          return next;
-        });
-      }
-    }
+    transactionStore.set((list) => list.filter((t) => t.id !== id));
   };
 
   const updateBudgetCategory = (categoryName: string, allocated: number) => {
-    setBudgetCategories((prev) => {
-      const updated = prev.map((b) =>
-        b.category === categoryName ? { ...b, allocated } : b
-      );
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('sba_budgets', JSON.stringify(updated));
-      }
-      return updated;
-    });
+    budgetStore.set((list) => list.map((b) => (b.category === categoryName ? { ...b, allocated } : b)));
   };
 
   const addSavingsGoal = (goal: Omit<SavingsGoal, 'id' | 'currentAmount'>) => {
-    const newGoal: SavingsGoal = {
-      ...goal,
-      id: `goal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      currentAmount: 0,
-    };
-    const next = [...savingsGoals, newGoal];
-    setSavingsGoals(next);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sba_goals', JSON.stringify(next));
-    }
+    goalStore.set((list) => [...list, { ...goal, id: newId('goal'), currentAmount: 0 }]);
   };
 
   const contributeToGoal = (goalId: string, amount: number) => {
-    const next = savingsGoals.map((g) =>
-      g.id === goalId ? { ...g, currentAmount: Math.min(g.targetAmount, g.currentAmount + amount) } : g
+    goalStore.set((list) =>
+      list.map((g) =>
+        g.id === goalId ? { ...g, currentAmount: Math.min(g.targetAmount, g.currentAmount + amount) } : g
+      )
     );
-    setSavingsGoals(next);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sba_goals', JSON.stringify(next));
-    }
   };
 
   const deleteSavingsGoal = (goalId: string) => {
-    const next = savingsGoals.filter((g) => g.id !== goalId);
-    setSavingsGoals(next);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sba_goals', JSON.stringify(next));
-    }
+    goalStore.set((list) => list.filter((g) => g.id !== goalId));
   };
 
   const addAcademicExpense = (expense: Omit<AcademicExpense, 'id'>) => {
-    const newExpense: AcademicExpense = {
-      ...expense,
-      id: `acad-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    };
-    const next = [...academicExpenses, newExpense];
-    setAcademicExpenses(next);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sba_academic', JSON.stringify(next));
-    }
+    academicStore.set((list) => [...list, { ...expense, id: newId('acad') }]);
   };
 
   const toggleAcademicExpenseStatus = (id: string) => {
-    const next = academicExpenses.map((e) => {
-      if (e.id === id) {
-        const nextStatus = e.status === 'Paid' ? 'Upcoming' : e.status === 'Upcoming' ? 'Paid' : 'Upcoming';
-        return { ...e, status: nextStatus as AcademicExpense['status'] };
-      }
-      return e;
-    });
-    setAcademicExpenses(next);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sba_academic', JSON.stringify(next));
-    }
+    academicStore.set((list) =>
+      list.map((e) => (e.id === id ? { ...e, status: e.status === 'Paid' ? 'Upcoming' : 'Paid' } : e))
+    );
   };
 
-  // ── Derived financial values (used by sendChatMessage & context value) ──────
-  const totalIncome = transactions
-    .filter((t) => t.type === 'income')
-    .reduce((acc, t) => acc + t.amount, 0);
-
-  const totalExpenses = transactions
-    .filter((t) => t.type === 'expense')
-    .reduce((acc, t) => acc + t.amount, 0);
-
+  // ── Derived financial values for the current month ──────────────────────────
+  const totalIncome = sumAmounts(
+    transactions.filter((t) => t.type === 'income' && t.date.startsWith(DEMO_MONTH))
+  );
+  const totalExpenses = sumAmounts(monthExpenses);
   const remainingBalance = totalIncome - totalExpenses;
   const totalBudgetLimit = budgetCategories.reduce((acc, b) => acc + b.allocated, 0);
   const budgetSpent = budgetCategories.reduce((acc, b) => acc + b.spent, 0);
   const savingsTotal = savingsGoals.reduce((acc, g) => acc + g.currentAmount, 0);
 
   const sendChatMessage = (text: string) => {
-    const msgId = `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const msgId = newId('msg');
     const userMsg: ChatMessage = {
       id: msgId,
       sender: 'user',
       text,
-      timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+      timestamp: clockTime(),
     };
     setChatMessages((prev) => [...prev, userMsg]);
     setIsAiTyping(true);
@@ -384,7 +210,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // Random typing delay feels more human
     const typingDelay = 700 + Math.random() * 800;
 
-    setTimeout(() => {
+    replyTimer.current = setTimeout(() => {
       const lower = text.toLowerCase().trim();
       let reply = '';
       let suggestedPrompts: string[] | undefined;
@@ -394,7 +220,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const greetReplies = [
           `Heyyy ${userProfile.name}! 👋 Okay okay, you finally showed up 😄\n\nI've been chilling here watching your wallet — not gonna lie, your Zomato game is *strong* this month lol.\n\nWhat's up? Got a question or just passing by? 😄`,
           `Heyy!! 😄 Wassup ${userProfile.name}!\n\nYour balance is ₹${remainingBalance.toLocaleString()} right now — looking decent ngl 🤑\n\nWhat do you wanna know? Ask me anything about your spending, savings goals, or upcoming bills!`,
-          `Hii! 👋 Glad you're here!\n\nFun fact: you've spent ₹${totalExpenses.toLocaleString()} so far this month. That's like... ${Math.round(totalExpenses / 30)} per day. Not bad, not great 😅\n\nWhat's on your mind?`,
+          `Hii! 👋 Glad you're here!\n\nFun fact: you've spent ₹${totalExpenses.toLocaleString()} so far this month. That's like... ${Math.round(totalExpenses / DAYS_ELAPSED)} per day. Not bad, not great 😅\n\nWhat's on your mind?`,
         ];
         reply = greetReplies[Math.floor(Math.random() * greetReplies.length)];
         suggestedPrompts = ["Where did I spend the most?", "Am I broke?", "How's my savings going?", "Show my budget"];
@@ -413,7 +239,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       // ── Thanks / appreciation ────────────────────────────────────────────────
-      else if (lower.includes('thank') || lower.includes('thanks') || lower.includes('ty') || lower.includes('shukriya') || lower.includes('dhanyavaad')) {
+      else if (lower.includes('thank') || /\b(ty|thx)\b/.test(lower) || lower.includes('shukriya') || lower.includes('dhanyavaad')) {
         const thankReplies = [
           `Aww, anytime!! 😄🧡 That's literally what I'm here for!\n\nIs there anything else you want to check? Your savings goals? Budget breakdown? Or just vibing? 😄`,
           `No problem at all!! Happy to help 🥳\n\nFun question — do you think you'll hit your MacBook target by April? Because the math is *almost* working out 👀`,
@@ -440,36 +266,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         suggestedPrompts = ["How can I save ₹2000?", "What's my biggest expense?", "Show my budget status"];
       }
 
-      // ── Balance / how much left ──────────────────────────────────────────────
-      else if (lower.includes('balance') || lower.includes('how much') || lower.includes('left') || lower.includes('remaining') || lower.includes('kitna hai') || lower.includes('kitna bacha')) {
-        const bufferPct = Math.round((remainingBalance / (totalIncome || 1)) * 100);
-        reply = `Current balance check!! 🧾\n\n💰 **Total In:** ₹${totalIncome.toLocaleString()}\n💸 **Total Spent:** ₹${totalExpenses.toLocaleString()}\n✅ **Remaining:** ₹${remainingBalance.toLocaleString()} (${bufferPct}% left)\n\n${bufferPct >= 30 ? "Looking solid!! You're managing well this month 🙌" : bufferPct >= 15 ? "Getting a bit tight — maybe hold off on non-essentials 👀" : "Bro be careful now 😅 You're in the last stretch of budget!"}`;
-        suggestedPrompts = ["Where am I spending the most?", "Am I broke?", "How can I save more?"];
-      }
-
-      // ── Spending / where did I spend ────────────────────────────────────────
-      else if (lower.includes('where') || lower.includes('most') || lower.includes('spent') || lower.includes('spending') || lower.includes('kahan') || lower.includes('expense')) {
-        const topCat = [...budgetCategories].sort((a, b) => b.spent - a.spent)[0];
-        reply = `Okay so here's the full breakdown for this month 📊\n\n${budgetCategories
-          .filter(b => b.spent > 0)
-          .sort((a, b) => b.spent - a.spent)
-          .map(b => {
-            const pct = Math.round((b.spent / b.allocated) * 100);
-            const icon = pct > 90 ? '🔴' : pct > 70 ? '🟡' : '🟢';
-            return `${icon} **${b.category}:** ₹${b.spent.toLocaleString()} / ₹${b.allocated.toLocaleString()} (${pct}%)`;
-          })
-          .join('\n')}\n\nYour biggest leak is **${topCat?.category}** at ₹${topCat?.spent?.toLocaleString()} 👀\n\n${topCat?.category === 'Food & Dining' ? "Bro the mess food exists for a reason 😅 kidding, kidding. But seriously, maybe try cooking once a week?" : "Worth reviewing if you can trim anything there!"}`;
-        suggestedPrompts = ["How can I cut my food expenses?", "Am I within my budget?", "Show savings goals"];
-      }
-
-      // ── Save money / savings tips ────────────────────────────────────────────
-      else if (lower.includes('save') || lower.includes('saving') || lower.includes('bachao') || lower.includes('reduce') || lower.includes('cut') || lower.includes('2000') || lower.includes('tips')) {
-        reply = `Okay here's the real student survival guide 💡\n\n**To save ₹2,000 next month without being miserable:**\n\n1. 🍱 **Mess > Zomato** — You've spent on deliveries this month. Switching to mess dinner 4x/week saves ~₹700.\n2. 🚇 **Student Metro Pass** — Monthly concession card saves ~₹250 vs per-ride recharge.\n3. 🎬 **Split OTT with roomies** — Why pay full price solo? Split 4 ways = ₹200 saved.\n4. ☕ **Canteen > Cafe** — Campus canteen chai at ₹10 vs coffee shop at ₹120. Do the math 🧮\n5. 💻 **Freelance 20% rule** — Put 20% of any gig money straight into savings before spending.\n\nThat's ₹1,150+ saved right there, no lifestyle compromise needed! 🙌`;
-        suggestedPrompts = ["Track my savings goals", "What's my food budget?", "Am I on track for MacBook?"];
+      // ── UPI / payments ───────────────────────────────────────────────────────
+      else if (lower.includes('upi') || lower.includes('gpay') || lower.includes('phonepe') || lower.includes('paytm') || lower.includes('payment') || /\bapps?\b/.test(lower)) {
+        const connectedCount = connectedApps.filter(a => a.connected).length;
+        reply = `Payment apps status! 📱\n\nYou have **${connectedCount} app${connectedCount !== 1 ? 's' : ''}** connected right now.\n\n${connectedApps.filter(a => a.connected).map(a => `✅ **${a.name}** (${a.handle || 'no handle set'})`).join('\n') || 'No apps connected yet!'}\n\nYou can set per-transaction, daily, and monthly limits on the **Payments** page — super useful for controlling impulse spending! 🎯`;
+        suggestedPrompts = ["Set payment limits", "How much did I spend via UPI?", "Connect my payment apps"];
       }
 
       // ── Laptop / MacBook / savings goals ────────────────────────────────────
-      else if (lower.includes('laptop') || lower.includes('macbook') || lower.includes('mac') || lower.includes('goal') || lower.includes('target') || lower.includes('dream')) {
+      else if (lower.includes('laptop') || lower.includes('macbook') || /\bmac\b/.test(lower) || lower.includes('goal') || lower.includes('target') || lower.includes('dream')) {
         const laptopGoal = savingsGoals.find((g) => g.title.toLowerCase().includes('laptop') || g.title.toLowerCase().includes('mac'));
         if (laptopGoal) {
           const pct = Math.round((laptopGoal.currentAmount / laptopGoal.targetAmount) * 100);
@@ -483,23 +288,51 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       // ── Academic / tuition / semester bills ─────────────────────────────────
       else if (lower.includes('academic') || lower.includes('tuition') || lower.includes('semester') || lower.includes('fee') || lower.includes('upcoming') || lower.includes('bills') || lower.includes('college')) {
-        reply = `Heads up on the BIG upcoming bills!! 📅\n\n🏫 **Sem VI Tuition + Exam Fee:** ₹42,000 — due **Jan 10, 2027**\n🏠 **Spring PG Rent Advance:** ₹39,000 — due **Jan 05, 2027**\n🚂 **Semester Break Travel:** ₹2,800 — due **Dec 18, 2026**\n\n⚠️ That's ₹83,800 hitting in January — make sure the family transfer or education loan disbursement is sorted BEFORE Jan 1st. Late registration charges hit different 😬\n\nSet a reminder? I gotchu 🧡`;
+        const due = academicExpenses
+          .filter((e) => e.status === 'Upcoming')
+          .sort((x, y) => x.dueDate.localeCompare(y.dueDate));
+        reply = due.length
+          ? `Heads up on the upcoming bills!! 📅\n\n${due
+              .map((e) => `• **${e.title}:** ₹${e.amount.toLocaleString('en-IN')}, due **${formatDate(e.dueDate)}**`)
+              .join('\n')}\n\n⚠️ That's ₹${sumAmounts(due).toLocaleString('en-IN')} in total. Sort the funding early, late charges hit different 😬`
+          : `Nothing marked as upcoming in your planner right now. You're clear!! 🎉`;
         suggestedPrompts = ["How much should I save monthly?", "Check my current balance", "Any savings goals?"];
+      }
+
+      // ── Save money / savings tips ────────────────────────────────────────────
+      else if (lower.includes('save') || lower.includes('saving') || lower.includes('bachao') || lower.includes('reduce') || lower.includes('cut') || lower.includes('2000') || lower.includes('tips')) {
+        reply = `Okay here's the real student survival guide 💡\n\n**To save ₹2,000 next month without being miserable:**\n\n1. 🍱 **Mess > Zomato** — You've spent on deliveries this month. Switching to mess dinner 4x/week saves ~₹700.\n2. 🚇 **Student Metro Pass** — Monthly concession card saves ~₹250 vs per-ride recharge.\n3. 🎬 **Split OTT with roomies** — Why pay full price solo? Split 4 ways = ₹200 saved.\n4. ☕ **Canteen > Cafe** — Campus canteen chai at ₹10 vs coffee shop at ₹120. Do the math 🧮\n5. 💻 **Freelance 20% rule** — Put 20% of any gig money straight into savings before spending.\n\nThat's ₹1,150+ saved right there, no lifestyle compromise needed! 🙌`;
+        suggestedPrompts = ["Track my savings goals", "What's my food budget?", "Am I on track for MacBook?"];
       }
 
       // ── Food spending ────────────────────────────────────────────────────────
       else if (lower.includes('food') || lower.includes('dining') || lower.includes('mess') || lower.includes('zomato') || lower.includes('swiggy') || lower.includes('canteen') || lower.includes('khana')) {
         const foodBudget = budgetCategories.find(b => b.category === 'Food & Dining');
-        const foodPct = foodBudget ? Math.round((foodBudget.spent / foodBudget.allocated) * 100) : 0;
+        const foodPct = foodBudget ? percent(foodBudget.spent, foodBudget.allocated) : 0;
         reply = `Ah yes, the food budget — the one we all struggle with 😅\n\n🍱 **Food & Dining this month:**\n• Spent: ₹${foodBudget?.spent?.toLocaleString() ?? '—'} out of ₹${foodBudget?.allocated?.toLocaleString() ?? '—'} budget\n• That's ${foodPct}% of your food budget used!\n\n${foodPct > 90 ? "Okay so... you've basically already eaten your whole food budget 👀 Time to embrace the mess!" : foodPct > 70 ? "You're running a bit hot on food spending. Maybe 2-3 less Zomato orders this week?" : "You're doing pretty well on food! Keep it up 🙌"}\n\nPro tip: Annapurna Mess full day meal at ₹120 is 🔥 value btw.`;
         suggestedPrompts = ["How can I save on food?", "What's my total spending?", "Show full budget"];
       }
 
-      // ── UPI / payments ───────────────────────────────────────────────────────
-      else if (lower.includes('upi') || lower.includes('gpay') || lower.includes('phonepe') || lower.includes('paytm') || lower.includes('payment') || lower.includes('app')) {
-        const connectedCount = connectedApps.filter(a => a.connected).length;
-        reply = `Payment apps status! 📱\n\nYou have **${connectedCount} app${connectedCount !== 1 ? 's' : ''}** connected right now.\n\n${connectedApps.filter(a => a.connected).map(a => `✅ **${a.name}** (${a.handle || 'no handle set'})`).join('\n') || 'No apps connected yet!'}\n\nYou can set per-transaction, daily, and monthly limits on the **Payments** page — super useful for controlling impulse spending! 🎯`;
-        suggestedPrompts = ["Set payment limits", "How much did I spend via UPI?", "Connect my payment apps"];
+      // ── Spending / where did I spend ────────────────────────────────────────
+      else if (lower.includes('where') || lower.includes('most') || lower.includes('spent') || lower.includes('spending') || lower.includes('kahan') || lower.includes('expense') || lower.includes('budget')) {
+        const topCat = [...budgetCategories].sort((a, b) => b.spent - a.spent)[0];
+        reply = `Okay so here's the full breakdown for this month 📊\n\n${budgetCategories
+          .filter(b => b.spent > 0)
+          .sort((a, b) => b.spent - a.spent)
+          .map(b => {
+            const pct = percent(b.spent, b.allocated);
+            const icon = pct > 90 ? '🔴' : pct > 70 ? '🟡' : '🟢';
+            return `${icon} **${b.category}:** ₹${b.spent.toLocaleString()} / ₹${b.allocated.toLocaleString()} (${pct}%)`;
+          })
+          .join('\n')}\n\nYour biggest leak is **${topCat?.category}** at ₹${topCat?.spent?.toLocaleString()} 👀\n\n${topCat?.category === 'Food & Dining' ? "Bro the mess food exists for a reason 😅 kidding, kidding. But seriously, maybe try cooking once a week?" : "Worth reviewing if you can trim anything there!"}`;
+        suggestedPrompts = ["How can I cut my food expenses?", "Am I within my budget?", "Show savings goals"];
+      }
+
+      // ── Balance / how much left ──────────────────────────────────────────────
+      else if (lower.includes('balance') || lower.includes('how much') || lower.includes('left') || lower.includes('remaining') || lower.includes('kitna hai') || lower.includes('kitna bacha')) {
+        const bufferPct = Math.round((remainingBalance / (totalIncome || 1)) * 100);
+        reply = `Current balance check!! 🧾\n\n💰 **Total In:** ₹${totalIncome.toLocaleString()}\n💸 **Total Spent:** ₹${totalExpenses.toLocaleString()}\n✅ **Remaining:** ₹${remainingBalance.toLocaleString()} (${bufferPct}% left)\n\n${bufferPct >= 30 ? "Looking solid!! You're managing well this month 🙌" : bufferPct >= 15 ? "Getting a bit tight — maybe hold off on non-essentials 👀" : "Bro be careful now 😅 You're in the last stretch of budget!"}`;
+        suggestedPrompts = ["Where am I spending the most?", "Am I broke?", "How can I save more?"];
       }
 
       // ── Random fun / what should I eat ──────────────────────────────────────
@@ -520,10 +353,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       const botMsg: ChatMessage = {
-        id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        id: newId('msg'),
         sender: 'assistant',
         text: reply,
-        timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        timestamp: clockTime(),
         suggestedPrompts,
       };
       setChatMessages((prev) => [...prev, botMsg]);
@@ -532,61 +365,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const clearChat = () => {
+    stopTyping();
+    setIsAiTyping(false);
     setChatMessages(initialChatMessages);
   };
 
-  const formatCurrency = (val: number) => {
-    return `${userProfile.currency}${val.toLocaleString('en-IN')}`;
-  };
+  const formatCurrency = (val: number) =>
+    `${val < 0 ? '-' : ''}${userProfile.currency}${Math.abs(val).toLocaleString('en-IN')}`;
 
   const togglePaymentApp = (id: string) => {
-    setConnectedApps((prev) => {
-      const next = prev.map((app) =>
+    appStore.set((apps) =>
+      apps.map((app) =>
         app.id === id
-          ? {
-              ...app,
-              connected: !app.connected,
-              lastSynced: !app.connected ? 'Just now' : 'Disconnected',
-            }
+          ? { ...app, connected: !app.connected, lastSynced: !app.connected ? 'Just now' : 'Disconnected' }
           : app
-      );
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('sba_connected_apps', JSON.stringify(next));
-      }
-      return next;
-    });
+      )
+    );
   };
 
   const toggleAppAutoSync = (id: string) => {
-    setConnectedApps((prev) => {
-      const next = prev.map((app) =>
-        app.id === id ? { ...app, autoSync: !app.autoSync } : app
-      );
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('sba_connected_apps', JSON.stringify(next));
-      }
-      return next;
-    });
+    appStore.set((apps) => apps.map((a) => (a.id === id ? { ...a, autoSync: !a.autoSync } : a)));
   };
 
   const updatePaymentAppHandle = (id: string, handle: string) => {
-    setConnectedApps((prev) => {
-      const next = prev.map((app) => (app.id === id ? { ...app, handle } : app));
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('sba_connected_apps', JSON.stringify(next));
-      }
-      return next;
-    });
+    appStore.set((apps) => apps.map((a) => (a.id === id ? { ...a, handle } : a)));
   };
 
   const updatePaymentLimits = (limits: Partial<PaymentLimits>) => {
-    setPaymentLimits((prev) => {
-      const next = { ...prev, ...limits };
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('sba_payment_limits', JSON.stringify(next));
-      }
-      return next;
-    });
+    limitStore.set((prev) => ({ ...prev, ...limits }));
   };
 
   const simulatePayment = (
@@ -600,28 +406,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return { allowed: false, reason: 'This payment app is currently disconnected.' };
     }
 
-    const todaySpentTotal = connectedApps.reduce((acc, a) => acc + a.dailySpent, 0);
-    const monthSpentTotal = connectedApps.reduce((acc, a) => acc + a.monthlySpent, 0);
-
     if (paymentLimits.blockOverLimit) {
-      if (amount > paymentLimits.perTransactionLimit) {
-        return {
-          allowed: false,
-          reason: `Blocked: ${formatCurrency(amount)} exceeds your per-transaction limit of ${formatCurrency(paymentLimits.perTransactionLimit)}.`,
-        };
-      }
-      if (todaySpentTotal + amount > paymentLimits.dailyLimit) {
-        return {
-          allowed: false,
-          reason: `Blocked: Daily spend would reach ${formatCurrency(todaySpentTotal + amount)}, exceeding your ${formatCurrency(paymentLimits.dailyLimit)} daily limit.`,
-        };
-      }
-      if (monthSpentTotal + amount > paymentLimits.monthlyLimit) {
-        return {
-          allowed: false,
-          reason: `Blocked: Monthly spend would reach ${formatCurrency(monthSpentTotal + amount)}, exceeding your ${formatCurrency(paymentLimits.monthlyLimit)} monthly cap.`,
-        };
-      }
+      const reason = checkPaymentLimits(amount, DEMO_TODAY, transactions, paymentLimits, formatCurrency);
+      if (reason) return { allowed: false, reason: `Blocked: ${reason}` };
     }
 
     addTransaction({
@@ -629,7 +416,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       amount,
       category,
       type: 'expense',
-      date: new Date().toISOString().slice(0, 10),
+      date: DEMO_TODAY,
       paymentMethod: app.providerType === 'Card' ? 'Debit Card' : 'UPI',
       appSource: app.name,
       notes: `Synced via ${app.name} (${app.handle})`,

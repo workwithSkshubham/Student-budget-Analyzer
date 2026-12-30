@@ -11,6 +11,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
 import { useApp } from '@/lib/AppContext';
+import { DAYS_LEFT, percent } from '@/lib/finance';
 
 export default function BudgetPage() {
   const {
@@ -40,7 +41,7 @@ export default function BudgetPage() {
     setEditingCategory(null);
   };
 
-  const overallUtilization = Math.round((budgetSpent / totalBudgetLimit) * 100) || 0;
+  const overallUtilization = percent(budgetSpent, totalBudgetLimit);
 
   // Categories nearing or exceeding budget
   const warningCategories = budgetCategories.filter((c) => {
@@ -106,7 +107,7 @@ export default function BudgetPage() {
             <span>Budget Alert: Categories Near or Over Limit</span>
           </div>
           <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] leading-relaxed">
-            {warningCategories.map((c) => c.category).join(', ')} has used over 85% of allocated funds with 8 days remaining in November.
+            {warningCategories.map((c) => c.category).join(', ')} {warningCategories.length === 1 ? 'has' : 'have'} used over 85% of allocated funds with {DAYS_LEFT} days remaining in November.
             Review discretionary spending or reallocate limits below.
           </p>
         </div>
@@ -116,7 +117,7 @@ export default function BudgetPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {budgetCategories.map((cat) => {
           const pct = cat.allocated > 0 ? Math.round((cat.spent / cat.allocated) * 100) : 0;
-          const isOver = pct >= 100;
+          const isOver = cat.spent > cat.allocated;
           const isWarning = pct >= 85 && !isOver;
           const remaining = Math.max(0, cat.allocated - cat.spent);
 

@@ -151,7 +151,9 @@ export default function GoalsPage() {
                     </h3>
                   </div>
                   <button
-                    onClick={() => deleteSavingsGoal(goal.id)}
+                    onClick={() => {
+                      if (confirm(`Delete "${goal.title}"? This cannot be undone.`)) deleteSavingsGoal(goal.id);
+                    }}
                     className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-negative)] rounded-lg hover:bg-[var(--color-surface)] transition-colors cursor-pointer"
                     aria-label={`Delete ${goal.title}`}
                   >
@@ -300,7 +302,7 @@ export default function GoalsPage() {
       <Modal
         isOpen={!!contributeGoalId}
         onClose={() => setContributeGoalId(null)}
-        title={`Add Savings to: ${selectedGoalForContribution?.title}`}
+        title={`Add Savings to: ${selectedGoalForContribution?.title ?? 'Goal'}`}
         description="Allocate spare funds from your monthly buffer towards this target."
         maxWidth="max-w-sm"
       >

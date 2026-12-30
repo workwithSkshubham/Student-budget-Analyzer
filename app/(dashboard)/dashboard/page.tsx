@@ -20,6 +20,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { useApp } from '@/lib/AppContext';
 import { AddTransactionModal } from '@/components/dashboard/AddTransactionModal';
 import { upcomingRecurringBills } from '@/lib/data';
+import { DAYS_LEFT, percent } from '@/lib/finance';
 
 export default function DashboardOverviewPage() {
   const {
@@ -41,16 +42,13 @@ export default function DashboardOverviewPage() {
   const budgetUtilization = Math.round((totalExpenses / totalBudgetLimit) * 100) || 0;
   const recentTransactions = transactions.slice(0, 5);
 
-  // Safe to spend today (8 days remaining in November)
-  const daysRemaining = 8;
+  const daysRemaining = DAYS_LEFT;
   const safeDailySpend = Math.max(0, Math.round(remainingBalance / daysRemaining));
 
   // Food category status
   const foodCategory = budgetCategories.find((c) => c.category === 'Food & Dining');
-  const foodPct = foodCategory && foodCategory.allocated > 0
-    ? Math.round((foodCategory.spent / foodCategory.allocated) * 100)
-    : 89;
-  const foodRemaining = foodCategory ? Math.max(0, foodCategory.allocated - foodCategory.spent) : 495;
+  const foodPct = percent(foodCategory?.spent ?? 0, foodCategory?.allocated ?? 0);
+  const foodRemaining = Math.max(0, (foodCategory?.allocated ?? 0) - (foodCategory?.spent ?? 0));
 
   return (
     <div className="space-y-6">
@@ -80,15 +78,13 @@ export default function DashboardOverviewPage() {
           >
             Add Expense
           </Button>
-          <Link href="/assistant">
-            <Button
-              variant="outline"
-              size="sm"
-              icon={<Lightbulb className="w-4 h-4 text-[var(--color-primary)]" />}
-            >
-              Smart Tips
-            </Button>
-          </Link>
+          <Button href="/assistant"
+            variant="outline"
+            size="sm"
+            icon={<Lightbulb className="w-4 h-4 text-[var(--color-primary)]" />}
+          >
+            Smart Tips
+          </Button>
         </div>
       </div>
 
@@ -109,7 +105,7 @@ export default function DashboardOverviewPage() {
               </span>
             </div>
             <p className="text-sm text-[var(--color-text-secondary)]">
-              Based on <span className="font-semibold text-[var(--color-text-contrast)] tabular-nums">{formatCurrency(remainingBalance)}</span> remaining out of your <span className="font-semibold text-[var(--color-text-contrast)] tabular-nums">{formatCurrency(totalIncome)}</span> monthly allowance.
+              Based on <span className="font-semibold text-[var(--color-text-contrast)] tabular-nums">{formatCurrency(remainingBalance)}</span> remaining out of your <span className="font-semibold text-[var(--color-text-contrast)] tabular-nums">{formatCurrency(totalIncome)}</span> income this month.
             </p>
           </div>
 
@@ -144,6 +140,7 @@ export default function DashboardOverviewPage() {
       </Card>
 
       {/* FOOD BUDGET WARNING CARD (High Priority: 52.8% spend most on food) */}
+      {foodPct >= 75 && (
       <div className="p-4 sm:p-5 rounded-2xl bg-[var(--color-warning-bg)] border border-[var(--color-warning)]/30 text-[var(--color-text-contrast)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-9 h-9 rounded-xl bg-[var(--color-warning)]/15 text-[var(--color-warning)] flex items-center justify-center shrink-0 mt-0.5">
@@ -163,12 +160,11 @@ export default function DashboardOverviewPage() {
           </div>
         </div>
 
-        <Link href="/budget" className="shrink-0">
-          <Button variant="outline" size="sm" className="w-full sm:w-auto text-xs">
-            Adjust Food Limit
-          </Button>
-        </Link>
+        <Button href="/budget" variant="outline" size="sm" className="shrink-0 w-full sm:w-auto text-xs">
+          Adjust Food Limit
+        </Button>
       </div>
+      )}
 
       {/* Row 1: Key Financial Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -216,7 +212,7 @@ export default function DashboardOverviewPage() {
             {formatCurrency(remainingBalance)}
           </div>
           <div className="text-[11px] text-[var(--color-positive)] font-medium mt-1">
-            Safe pace: ~₹{safeDailySpend}/day
+            Safe pace: ~{formatCurrency(safeDailySpend)}/day
           </div>
         </Card>
 
@@ -251,17 +247,15 @@ export default function DashboardOverviewPage() {
                   Track actual spent versus your monthly student budget limit
                 </p>
               </div>
-              <Link href="/budget">
-                <Button variant="ghost" size="sm" className="text-xs text-[var(--color-primary)]">
-                  Manage Limits →
-                </Button>
-              </Link>
+              <Button href="/budget" variant="ghost" size="sm" className="text-xs text-[var(--color-primary)]">
+                Manage Limits →
+              </Button>
             </div>
 
             <div className="space-y-4">
               {budgetCategories.map((cat) => {
                 const pct = cat.allocated > 0 ? Math.round((cat.spent / cat.allocated) * 100) : 0;
-                const isOver = pct >= 100;
+                const isOver = cat.spent > cat.allocated;
                 const isWarning = pct >= 85 && !isOver;
 
                 return (
@@ -321,7 +315,7 @@ export default function DashboardOverviewPage() {
               Hostel Mess vs Dining Out
             </h4>
             <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
-              Food & Dining is at 89% of its limit. Using your prepaid hostel mess plan for the remaining 8 days keeps your month safely under budget.
+              Food & Dining is at {foodPct}% of its limit. Using your prepaid hostel mess plan for the remaining {daysRemaining} days keeps your month safely under budget.
             </p>
             <div className="mt-3 pt-3 border-t border-[var(--color-border)]">
               <Link href="/assistant">
@@ -340,7 +334,7 @@ export default function DashboardOverviewPage() {
                 <h4 className="font-bold text-[var(--color-text-contrast)] text-sm">Upcoming Bills</h4>
               </div>
               <Badge variant="default" size="sm">
-                Next 10 Days
+                Coming Up
               </Badge>
             </div>
             <div className="space-y-2.5">
@@ -378,11 +372,9 @@ export default function DashboardOverviewPage() {
               Last 5 logged expenses and allowance deposits
             </p>
           </div>
-          <Link href="/transactions">
-            <Button variant="outline" size="sm" className="text-xs">
-              View All ({transactions.length}) →
-            </Button>
-          </Link>
+          <Button href="/transactions" variant="outline" size="sm" className="text-xs">
+            View All ({transactions.length}) →
+          </Button>
         </div>
 
         <div className="overflow-x-auto">

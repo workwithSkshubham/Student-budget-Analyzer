@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { useApp } from '@/lib/AppContext';
 import { TransactionCategory, PaymentMethod } from '@/types';
 import { AlertCircle } from 'lucide-react';
+import { CATEGORIES, PAYMENT_METHODS, DEMO_TODAY, checkPaymentLimits } from '@/lib/finance';
 
 interface AddTransactionModalProps {
   isOpen: boolean;
@@ -13,14 +14,14 @@ interface AddTransactionModalProps {
 }
 
 export function AddTransactionModal({ isOpen, onClose }: AddTransactionModalProps) {
-  const { addTransaction } = useApp();
+  const { addTransaction, transactions, paymentLimits, formatCurrency } = useApp();
 
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState<TransactionCategory>('Food & Dining');
   const [type, setType] = useState<'expense' | 'income'>('expense');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('UPI');
-  const [date, setDate] = useState('2026-11-22');
+  const [date, setDate] = useState(DEMO_TODAY);
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
 
@@ -39,6 +40,14 @@ export function AddTransactionModal({ isOpen, onClose }: AddTransactionModalProp
       return;
     }
 
+    if (type === 'expense' && paymentLimits.blockOverLimit) {
+      const reason = checkPaymentLimits(parsedAmount, date, transactions, paymentLimits, formatCurrency);
+      if (reason) {
+        setError(`Blocked by Payment Guardrail: ${reason}`);
+        return;
+      }
+    }
+
     addTransaction({
       title: title.trim(),
       amount: parsedAmount,
@@ -55,25 +64,6 @@ export function AddTransactionModal({ isOpen, onClose }: AddTransactionModalProp
     setNotes('');
     onClose();
   };
-
-  const categories: TransactionCategory[] = [
-    'Food & Dining',
-    'Rent & Hostel',
-    'Academic & Books',
-    'Travel & Transit',
-    'Entertainment & Social',
-    'Personal Care & Health',
-    'Utilities & Subscriptions',
-    'Miscellaneous',
-  ];
-
-  const paymentMethods: PaymentMethod[] = [
-    'UPI',
-    'Cash',
-    'Debit Card',
-    'Credit Card',
-    'Net Banking',
-  ];
 
   return (
     <Modal
@@ -175,7 +165,7 @@ export function AddTransactionModal({ isOpen, onClose }: AddTransactionModalProp
               onChange={(e) => setCategory(e.target.value as TransactionCategory)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             >
-              {categories.map((c) => (
+              {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
@@ -192,7 +182,7 @@ export function AddTransactionModal({ isOpen, onClose }: AddTransactionModalProp
               onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
             >
-              {paymentMethods.map((m) => (
+              {PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m}>
                   {m} {m === 'UPI' ? '(Most common)' : ''}
                 </option>

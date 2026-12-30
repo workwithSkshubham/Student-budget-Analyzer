@@ -29,6 +29,15 @@ function TypingDots() {
   );
 }
 
+/* ─── **bold** and *emphasis* in replies ─────────────────────────────── */
+function renderBold(text: string) {
+  return text.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g).map((part, i) => {
+    if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (/^\*[^*]+\*$/.test(part)) return <em key={i}>{part.slice(1, -1)}</em>;
+    return part;
+  });
+}
+
 /* ─── Bot avatar ────────────────────────────────────────────────────────── */
 function BotAvatar() {
   return (
@@ -49,8 +58,15 @@ function UserAvatar() {
 export default function AssistantPage() {
   const { chatMessages, sendChatMessage, clearChat, isAiTyping, userProfile } = useApp();
   const [inputText, setInputText] = useState('');
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // The input is disabled while a reply is typing, so hand focus back afterwards.
+  const wasTyping = useRef(false);
+  useEffect(() => {
+    if (wasTyping.current && !isAiTyping) inputRef.current?.focus();
+    wasTyping.current = isAiTyping;
+  }, [isAiTyping]);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,21 +82,13 @@ export default function AssistantPage() {
     inputRef.current?.focus();
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      if (!inputText.trim() || isAiTyping) return;
-      sendChatMessage(inputText.trim());
-      setInputText('');
-    }
-  };
-
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const thread = threadRef.current?.firstElementChild;
+    thread?.scrollTo({ top: thread.scrollHeight, behavior: 'smooth' });
   }, [chatMessages, isAiTyping]);
 
   return (
-    <div className="max-w-3xl mx-auto h-[calc(100vh-7rem)] flex flex-col gap-3 text-[var(--color-text)]">
+    <div className="max-w-3xl mx-auto h-[calc(100dvh-5.5rem)] sm:h-[calc(100dvh-6.5rem)] lg:h-[calc(100dvh-7.5rem)] min-h-[26rem] flex flex-col gap-3 text-[var(--color-text)]">
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between shrink-0">
@@ -113,7 +121,8 @@ export default function AssistantPage() {
       </div>
 
       {/* ── Chat Thread ─────────────────────────────────────────────────────── */}
-      <Card className="flex-1 p-4 sm:p-5 border-[var(--color-card-border)] bg-[var(--color-card)] overflow-y-auto space-y-5 scroll-smooth">
+      <div ref={threadRef} className="flex-1 min-h-0 flex flex-col">
+      <Card className="flex-1 min-h-0 p-4 sm:p-5 border-[var(--color-card-border)] bg-[var(--color-card)] overflow-y-auto space-y-5">
 
         {chatMessages.map((msg) => {
           const isUser = msg.sender === 'user';
@@ -136,7 +145,7 @@ export default function AssistantPage() {
                       : 'bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-contrast)] rounded-bl-sm'
                   }`}
                 >
-                  {msg.text}
+                  {isUser ? msg.text : renderBold(msg.text)}
                 </div>
 
                 {/* Timestamp */}
@@ -174,8 +183,8 @@ export default function AssistantPage() {
           </div>
         )}
 
-        <div ref={messagesEndRef} />
       </Card>
+      </div>
 
       {/* ── Input Bar ───────────────────────────────────────────────────────── */}
       <form
@@ -185,15 +194,16 @@ export default function AssistantPage() {
         <input
           ref={inputRef}
           type="text"
+          aria-label="Message Spendly AI"
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
-          onKeyDown={handleKeyDown}
           placeholder={isAiTyping ? 'Spendly is typing...' : 'Ask anything — hi, balance, food budget, goals...'}
           disabled={isAiTyping}
           className="flex-1 bg-transparent text-[var(--color-text-contrast)] text-xs sm:text-sm focus:outline-none placeholder-[var(--color-text-muted)] disabled:opacity-50"
         />
         <button
           type="submit"
+          aria-label="Send message"
           disabled={!inputText.trim() || isAiTyping}
           className="w-8 h-8 rounded-xl bg-[var(--color-primary)] flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[var(--color-primary-hover)] transition-all shrink-0 cursor-pointer"
         >

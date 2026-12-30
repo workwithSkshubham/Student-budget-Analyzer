@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -20,37 +20,64 @@ export function Modal({
   children,
   maxWidth = 'max-w-lg',
 }: ModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+      const items = dialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input, select, textarea'
+      );
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
     };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    dialogRef.current?.focus();
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      opener?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain">
       {/* Soft Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-200"
-        onClick={onClose}
-      />
+      <div className="fixed inset-0 bg-black/70 backdrop-blur-sm anim-fade" onClick={onClose} />
 
+      {/* Centers when it fits, scrolls from the top when it doesn't */}
+      <div className="flex min-h-full items-center justify-center p-4 sm:p-6 pointer-events-none">
       {/* Dialog container */}
       <div
-        className={`relative w-full ${maxWidth} bg-[var(--color-card)] rounded-2xl shadow-2xl border border-[var(--color-card-border)] text-[var(--color-text)] p-6 sm:p-7 z-10 my-8 transition-all duration-200`}
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`relative w-full ${maxWidth} bg-[var(--color-card)] rounded-2xl shadow-2xl border border-[var(--color-card-border)] text-[var(--color-text)] p-6 sm:p-7 z-10 my-8 pointer-events-auto outline-none anim-pop`}
       >
         <div className="flex items-start justify-between mb-4 pb-3 border-b border-[var(--color-border)]">
           <div>
-            <h3 className="text-lg font-semibold text-[var(--color-text-contrast)] tracking-tight">{title}</h3>
+            <h3 id={titleId} className="text-lg font-semibold text-[var(--color-text-contrast)] tracking-tight">{title}</h3>
             {description && <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{description}</p>}
           </div>
           <button
@@ -63,6 +90,7 @@ export function Modal({
         </div>
 
         <div>{children}</div>
+      </div>
       </div>
     </div>
   );

@@ -36,7 +36,7 @@ export default function SignupPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!fields.fullName || !fields.email || !fields.password) {
+    if (!fields.fullName.trim() || !fields.email.trim() || !fields.password) {
       setError('Please fill in all required fields.');
       return;
     }
@@ -50,7 +50,7 @@ export default function SignupPage() {
     }
     setIsLoading(true);
     updateUserProfile({
-      name: fields.fullName,
+      name: fields.fullName.trim(),
       email: fields.email,
       college: fields.college || 'National Institute of Technology',
       livingArrangement: fields.livingArrangement,
@@ -80,7 +80,7 @@ export default function SignupPage() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-3">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input
             type="text"
             required
@@ -113,7 +113,7 @@ export default function SignupPage() {
           className={inputClass(focused === 'college')}
         />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <select
             value={fields.livingArrangement}
             onChange={set('livingArrangement')}
@@ -137,12 +137,12 @@ export default function SignupPage() {
               onFocus={() => setFocused('allowance')}
               onBlur={() => setFocused(null)}
               placeholder="Monthly"
-              className="flex-1 px-2 py-3 bg-transparent text-sm text-[var(--color-text-contrast)] outline-none tabular-nums font-mono"
+              className="flex-1 min-w-0 px-2 py-3 bg-transparent text-sm text-[var(--color-text-contrast)] outline-none tabular-nums font-mono"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input
             type="password"
             required

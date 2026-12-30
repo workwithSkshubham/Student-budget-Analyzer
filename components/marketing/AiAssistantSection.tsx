@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { Lightbulb, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
@@ -82,11 +81,9 @@ export function AiAssistantSection() {
             </div>
 
             <div className="pt-2 flex items-center gap-3">
-              <Link href="/assistant">
-                <Button variant="primary" size="sm" icon={<MessageSquare className="w-4 h-4 mr-1" />}>
-                  Try Smart Tips
-                </Button>
-              </Link>
+              <Button href="/assistant" variant="primary" size="sm" icon={<MessageSquare className="w-4 h-4 mr-1" />}>
+                Try Smart Tips
+              </Button>
             </div>
           </div>
 

@@ -15,6 +15,7 @@ import {
 import { useApp } from '@/lib/AppContext';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { TransactionCategory } from '@/types';
+import { checkPaymentLimits, DEMO_TODAY, percent } from '@/lib/finance';
 
 const simCategories: TransactionCategory[] = [
   'Food & Dining',
@@ -34,6 +35,7 @@ export default function PaymentsPage() {
     updatePaymentAppHandle,
     updatePaymentLimits,
     simulatePayment,
+    transactions,
     formatCurrency,
   } = useApp();
 
@@ -42,7 +44,8 @@ export default function PaymentsPage() {
 
   // Simulator state
   const firstConnected = connectedApps.find((a) => a.connected)?.id || connectedApps[0]?.id || '';
-  const [simAppId, setSimAppId] = useState(firstConnected);
+  const [pickedAppId, setSimAppId] = useState('');
+  const simAppId = pickedAppId || firstConnected;
   const [simMerchant, setSimMerchant] = useState('Zomato — Late Night Meal');
   const [simAmount, setSimAmount] = useState('450');
   const [simCategory, setSimCategory] = useState<TransactionCategory>('Food & Dining');
@@ -52,8 +55,8 @@ export default function PaymentsPage() {
   const totalDailySpent = connectedApps.reduce((acc, a) => acc + a.dailySpent, 0);
   const totalMonthlySpent = connectedApps.reduce((acc, a) => acc + a.monthlySpent, 0);
 
-  const dailyPct = Math.round((totalDailySpent / paymentLimits.dailyLimit) * 100) || 0;
-  const monthlyPct = Math.round((totalMonthlySpent / paymentLimits.monthlyLimit) * 100) || 0;
+  const dailyPct = percent(totalDailySpent, paymentLimits.dailyLimit);
+  const monthlyPct = percent(totalMonthlySpent, paymentLimits.monthlyLimit);
 
   const handleStartEdit = (id: string, currentHandle: string) => {
     setEditingAppId(id);
@@ -75,11 +78,12 @@ export default function PaymentsPage() {
       return;
     }
 
+    const warning = checkPaymentLimits(amt, DEMO_TODAY, transactions, paymentLimits, formatCurrency);
     const res = simulatePayment(simAppId, simMerchant, amt, simCategory);
     if (res.allowed) {
       setSimResult({
         allowed: true,
-        message: `Approved & synced ${formatCurrency(amt)} for "${simMerchant}". Added to your Transactions ledger.`,
+        message: `Approved & synced ${formatCurrency(amt)} for "${simMerchant}". Added to your Transactions ledger.${warning ? ` Warning: ${warning}` : ''}`,
       });
     } else {
       setSimResult({

@@ -14,9 +14,9 @@ export function InteractiveTicker() {
 
   return (
     <div className="w-full border-y border-[var(--color-border)] py-3 overflow-hidden select-none bg-[var(--color-surface)]">
-      <div className="flex items-center gap-12 whitespace-nowrap animate-marquee">
+      <div className="flex items-center whitespace-nowrap animate-marquee">
         {[...tickerItems, ...tickerItems].map((item, i) => (
-          <div key={i} className="inline-flex items-center gap-3 text-[11px] tracking-wide">
+          <div key={i} className="inline-flex items-center gap-3 pr-12 text-[11px] tracking-wide">
             <span className="text-[var(--color-text-muted)] font-medium">{item.label}</span>
             <span className="text-[var(--color-border-hover)]">—</span>
             <span className="text-[var(--color-primary)] font-semibold">{item.val}</span>

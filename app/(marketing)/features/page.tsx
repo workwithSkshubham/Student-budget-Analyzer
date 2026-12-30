@@ -183,11 +183,9 @@ export default function FeaturesPage() {
 
         {/* Bottom CTA */}
         <div className="text-center pt-4">
-          <Link href="/signup">
-            <Button variant="primary" size="lg" icon={<ArrowRight className="w-4 h-4 ml-1" />}>
-              Get Started Free
-            </Button>
-          </Link>
+          <Button href="/signup" variant="primary" size="lg" icon={<ArrowRight className="w-4 h-4 ml-1" />}>
+            Get Started Free
+          </Button>
         </div>
       </div>
     </div>

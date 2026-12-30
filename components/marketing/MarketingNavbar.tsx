@@ -12,6 +12,7 @@ export function MarketingNavbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll(); // a reload can restore a scrolled position
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -29,16 +30,16 @@ export function MarketingNavbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-[rgba(8,8,8,0.92)] backdrop-blur-xl border-b border-[var(--color-border)]'
-          : 'bg-transparent'
+      className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color] duration-300 ${
+        scrolled || mobileMenuOpen
+          ? 'bg-[var(--color-background)]/90 backdrop-blur-xl border-b border-[var(--color-border)]'
+          : 'bg-transparent border-b border-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Brand */}
-          <Link href="/" className="flex items-center gap-2.5 group">
+          <Link href="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2.5 group">
             <div className="w-7 h-7 rounded-lg bg-[var(--color-primary)] flex items-center justify-center group-hover:scale-105 transition-transform">
               <span className="text-[var(--color-text-on-primary)] font-black text-xs tracking-tighter">S</span>
             </div>
@@ -86,6 +87,7 @@ export function MarketingNavbar() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="flex md:hidden p-2 text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors cursor-pointer"
             aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -94,7 +96,7 @@ export function MarketingNavbar() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[var(--color-border)] bg-[var(--color-background)] px-5 pb-6 pt-4 space-y-1">
+        <div className="md:hidden border-t border-[var(--color-border)] bg-[var(--color-background)] px-5 pb-6 pt-4 space-y-1 max-h-[calc(100dvh-4rem)] overflow-y-auto anim-fade">
           {navLinks.map((item) => (
             <Link
               key={item.href}

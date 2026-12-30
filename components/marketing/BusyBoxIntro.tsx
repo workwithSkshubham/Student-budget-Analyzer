@@ -118,11 +118,11 @@ export function BusyBoxIntro() {
       className="relative h-[260vh] bg-[var(--color-background)] text-[var(--color-text)] border-b border-[var(--color-border)]"
     >
       {/* Sticky Pinned 3D Intro Stage */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between">
+      <div className="sticky top-0 h-svh w-full overflow-hidden flex flex-col justify-between">
         {/* Top Scroll Progress Line */}
         <motion.div
           style={{ scaleX: smoothProgress, transformOrigin: 'left' }}
-          className="fixed top-0 left-0 right-0 h-[2px] bg-accent-gradient z-50 pointer-events-none"
+          className="absolute top-0 left-0 right-0 h-[2px] bg-accent-gradient z-50 pointer-events-none"
         />
 
         {/* Ambient Black / Orange / Yellow Glow */}
@@ -216,59 +216,59 @@ export function BusyBoxIntro() {
               {/* Front Face */}
               <div
                 style={{ transform: `translateZ(${half}px)` }}
-                className="absolute inset-0 rounded-2xl border border-[#FF7A00]/60 bg-[#0f0e0d]/75 backdrop-blur-md flex flex-col items-center justify-center p-4 shadow-[inset_0_0_28px_rgba(255,122,0,0.16)]"
+                className="absolute inset-0 rounded-2xl border border-[var(--color-primary)]/60 bg-[var(--color-surface)]/90 flex flex-col items-center justify-center p-4 shadow-[inset_0_0_28px_rgba(255,122,0,0.16)]"
               >
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#FACC15]">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--color-accent)]">
                   Spendly OS
                 </span>
-                <span className="text-2xl font-bold text-white font-mono tabular-nums mt-1">
+                <span className="text-2xl font-bold text-[var(--color-text-contrast)] font-mono tabular-nums mt-1">
                   ₹764
                 </span>
-                <span className="text-[10px] text-[#9c948b] mt-0.5">Safe / Day</span>
+                <span className="text-[10px] text-[var(--color-text-secondary)] mt-0.5">Safe / Day</span>
               </div>
 
               {/* Back Face */}
               <div
                 style={{ transform: `rotateY(180deg) translateZ(${half}px)` }}
-                className="absolute inset-0 rounded-2xl border border-[#FACC15]/55 bg-[#0f0e0d]/75 backdrop-blur-md flex flex-col items-center justify-center p-4 shadow-[inset_0_0_28px_rgba(250,204,21,0.14)]"
+                className="absolute inset-0 rounded-2xl border border-[var(--color-accent)]/55 bg-[var(--color-surface)]/90 flex flex-col items-center justify-center p-4 shadow-[inset_0_0_28px_rgba(250,204,21,0.14)]"
               >
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#FF7A00]">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--color-primary)]">
                   UPI Guardrail
                 </span>
-                <span className="text-xl font-bold text-[#FACC15] font-mono mt-1">
+                <span className="text-xl font-bold text-[var(--color-accent)] font-mono mt-1">
                   LIMITS ON
                 </span>
-                <span className="text-[10px] text-[#9c948b] mt-0.5">₹1,500 / Txn</span>
+                <span className="text-[10px] text-[var(--color-text-secondary)] mt-0.5">₹1,500 / Txn</span>
               </div>
 
               {/* Right Face */}
               <div
                 style={{ transform: `rotateY(90deg) translateZ(${half}px)` }}
-                className="absolute inset-0 rounded-2xl border border-[#FF7A00]/45 bg-[#11100f]/70 backdrop-blur-md flex flex-col items-center justify-center p-4"
+                className="absolute inset-0 rounded-2xl border border-[var(--color-primary)]/45 bg-[var(--color-card)]/90 flex flex-col items-center justify-center p-4"
               >
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#9c948b]">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--color-text-secondary)]">
                   Connected
                 </span>
-                <span className="text-sm font-semibold text-white mt-1">GPay · PhonePe</span>
+                <span className="text-sm font-semibold text-[var(--color-text-contrast)] mt-1">GPay · PhonePe</span>
                 <span className="w-8 h-1 rounded-full bg-accent-gradient mt-2" />
               </div>
 
               {/* Left Face */}
               <div
                 style={{ transform: `rotateY(-90deg) translateZ(${half}px)` }}
-                className="absolute inset-0 rounded-2xl border border-[#FACC15]/45 bg-[#11100f]/70 backdrop-blur-md flex flex-col items-center justify-center p-4"
+                className="absolute inset-0 rounded-2xl border border-[var(--color-accent)]/45 bg-[var(--color-card)]/90 flex flex-col items-center justify-center p-4"
               >
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#9c948b]">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--color-text-secondary)]">
                   Goal Pace
                 </span>
-                <span className="text-lg font-bold text-[#FF7A00] font-mono mt-1">62%</span>
-                <span className="text-[10px] text-[#9c948b] mt-0.5">MacBook Air</span>
+                <span className="text-lg font-bold text-[var(--color-primary)] font-mono mt-1">62%</span>
+                <span className="text-[10px] text-[var(--color-text-secondary)] mt-0.5">MacBook Air</span>
               </div>
 
               {/* Top Face */}
               <div
                 style={{ transform: `rotateX(90deg) translateZ(${half}px)` }}
-                className="absolute inset-0 rounded-2xl border border-[#FF7A00]/40 bg-[#171513]/65 backdrop-blur-md flex items-center justify-center"
+                className="absolute inset-0 rounded-2xl border border-[var(--color-primary)]/40 bg-[var(--color-surface-elevated)]/90 flex items-center justify-center"
               >
                 <div className="w-10 h-10 rounded-xl bg-accent-gradient opacity-80" />
               </div>
@@ -276,7 +276,7 @@ export function BusyBoxIntro() {
               {/* Bottom Face */}
               <div
                 style={{ transform: `rotateX(-90deg) translateZ(${half}px)` }}
-                className="absolute inset-0 rounded-2xl border border-[#FACC15]/35 bg-[#070707]/80"
+                className="absolute inset-0 rounded-2xl border border-[var(--color-accent)]/35 bg-[var(--color-background)]/80"
               />
             </motion.div>
           </motion.div>
@@ -287,11 +287,12 @@ export function BusyBoxIntro() {
           {/* PHASE 1: Bold Opening Headline */}
           <motion.div
             style={{ opacity: heroOpacity, y: heroY, scale: heroScale }}
+            inert={activePhase !== 1}
             className={`absolute inset-x-5 sm:inset-x-8 max-w-4xl mx-auto text-center space-y-6 ${
               activePhase === 1 ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
-            <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[var(--color-accent)] bg-[#0f0e0d]/85 backdrop-blur-md border border-[var(--color-primary)]/30 px-3.5 py-1.5 rounded-full">
+            <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[var(--color-accent)] bg-[var(--color-surface)]/85 backdrop-blur-md border border-[var(--color-primary)]/30 px-3.5 py-1.5 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)] animate-pulse" />
               Scroll to rotate &amp; unlock
             </span>
@@ -326,12 +327,13 @@ export function BusyBoxIntro() {
           {/* PHASE 2: Scroll-Revealed 01. / 02. / 03. Matrix */}
           <motion.div
             style={{ opacity: matrixOpacity, y: matrixY, scale: matrixScale }}
+            inert={activePhase !== 2}
             className={`absolute inset-x-5 sm:inset-x-8 max-w-6xl mx-auto ${
               activePhase === 2 ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
             <div className="flex items-center justify-between mb-5">
-              <span className="text-[11px] font-mono uppercase tracking-widest text-[var(--color-primary)] bg-[#070707]/80 px-2.5 py-1 rounded-md border border-[var(--color-border)]">
+              <span className="text-[11px] font-mono uppercase tracking-widest text-[var(--color-primary)] bg-[var(--color-background)]/80 px-2.5 py-1 rounded-md border border-[var(--color-border)]">
                 [ Why Spendly ]
               </span>
               <span className="text-[11px] font-mono text-[var(--color-accent)]">
@@ -343,7 +345,7 @@ export function BusyBoxIntro() {
               {stepsData.map((item) => (
                 <div
                   key={item.num}
-                  className="p-6 sm:p-8 bg-[var(--color-card)]/92 backdrop-blur-md space-y-3"
+                  className="p-4 md:p-8 bg-[var(--color-card)]/95 space-y-2 md:space-y-3"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-mono font-bold text-accent-gradient">
@@ -367,11 +369,12 @@ export function BusyBoxIntro() {
           {/* PHASE 3: Final Gate Transition into Login / Website */}
           <motion.div
             style={{ opacity: gateOpacity, scale: gateScale, y: gateY }}
+            inert={activePhase !== 3}
             className={`absolute inset-x-5 sm:inset-x-8 max-w-2xl mx-auto text-center space-y-6 ${
               activePhase === 3 ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
-            <span className="inline-block text-[11px] font-mono uppercase tracking-widest text-[var(--color-accent)] bg-[#070707]/85 px-3 py-1 rounded-full border border-[var(--color-accent)]/25">
+            <span className="inline-block text-[11px] font-mono uppercase tracking-widest text-[var(--color-accent)] bg-[var(--color-background)]/85 px-3 py-1 rounded-full border border-[var(--color-accent)]/25">
               [ Ready to Launch ]
             </span>
             <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--color-text-contrast)] leading-tight drop-shadow-[0_6px_20px_rgba(0,0,0,0.85)]">

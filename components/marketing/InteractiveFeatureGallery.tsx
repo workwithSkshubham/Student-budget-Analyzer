@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
@@ -287,11 +286,9 @@ export function InteractiveFeatureGallery() {
                     {activeModule.category}
                   </span>
                 </div>
-                <Link href={activeModule.route}>
-                  <Button variant="outline" size="sm" icon={<ArrowRight className="w-3.5 h-3.5" />}>
+                <Button href={activeModule.route} variant="outline" size="sm" icon={<ArrowRight className="w-3.5 h-3.5" />}>
                     Open Feature
                   </Button>
-                </Link>
               </div>
 
               <AnimatePresence mode="wait">

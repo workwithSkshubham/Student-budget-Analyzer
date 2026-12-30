@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -88,11 +87,9 @@ export function DashboardPreviewSection() {
                       Based on ₹6,115 remaining buffer with 8 days left in November.
                     </p>
                   </div>
-                  <Link href="/dashboard">
-                    <Button variant="primary" size="sm" icon={<ArrowRight className="w-3.5 h-3.5" />}>
-                      Open Full Dashboard
-                    </Button>
-                  </Link>
+                  <Button href="/dashboard" variant="primary" size="sm" icon={<ArrowRight className="w-3.5 h-3.5" />}>
+                    Open Full Dashboard
+                  </Button>
                 </div>
 
                 {/* Key Metrics */}

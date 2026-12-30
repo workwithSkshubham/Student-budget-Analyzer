@@ -15,10 +15,11 @@ export function DashboardHeader({ onOpenMobileMenu }: DashboardHeaderProps) {
   const { userProfile, remainingBalance, formatCurrency } = useApp();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [alertsDismissed, setAlertsDismissed] = useState(false);
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-14 bg-[var(--color-surface)]/90 backdrop-blur-xl border-b border-[var(--color-border)] px-5 flex items-center justify-between">
+      <header className="sticky top-0 z-30 h-14 shrink-0 bg-[var(--color-surface)]/90 backdrop-blur-xl border-b border-[var(--color-border)] px-5 flex items-center justify-between">
         {/* Left */}
         <div className="flex items-center gap-3">
           <button
@@ -30,7 +31,7 @@ export function DashboardHeader({ onOpenMobileMenu }: DashboardHeaderProps) {
           </button>
 
           <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-[var(--color-text-muted)]">
-            <span className="text-[var(--color-text-secondary)] font-medium" suppressHydrationWarning>
+            <span className="text-[var(--color-text-secondary)] font-medium" >
               {userProfile.college.split(',')[0]}
             </span>
             <span>·</span>
@@ -62,12 +63,13 @@ export function DashboardHeader({ onOpenMobileMenu }: DashboardHeaderProps) {
             aria-label="Notifications"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" />
+            {!alertsDismissed && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" />}
           </button>
 
           {/* Avatar */}
           <Link
             href="/settings"
+            aria-label="Profile settings"
             className="w-8 h-8 rounded-full bg-[var(--color-primary)] text-[var(--color-text-on-primary)] flex items-center justify-center font-bold text-xs hover:scale-105 transition-transform"
           >
             {userProfile.name.charAt(0)}
@@ -76,7 +78,12 @@ export function DashboardHeader({ onOpenMobileMenu }: DashboardHeaderProps) {
       </header>
 
       <AddTransactionModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} />
-      <NotificationsModal isOpen={isNotifOpen} onClose={() => setIsNotifOpen(false)} />
+      <NotificationsModal
+        isOpen={isNotifOpen}
+        onClose={() => setIsNotifOpen(false)}
+        dismissed={alertsDismissed}
+        onDismiss={() => setAlertsDismissed(true)}
+      />
     </>
   );
 }

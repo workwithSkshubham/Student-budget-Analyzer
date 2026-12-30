@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   User,
   Building,
@@ -17,6 +17,14 @@ import { useApp } from '@/lib/AppContext';
 import { useTheme } from '@/components/theme/ThemeContext';
 
 export default function SettingsPage() {
+  const { userProfile } = useApp();
+  // Remount once the saved profile loads so the fields never show stale defaults.
+  return <SettingsForm key={JSON.stringify(userProfile)} />;
+}
+
+let justSaved = false;
+
+function SettingsForm() {
   const { userProfile, updateUserProfile } = useApp();
   const { theme, setTheme } = useTheme();
 
@@ -28,7 +36,16 @@ export default function SettingsPage() {
   const [monthlyAllowance, setMonthlyAllowance] = useState(userProfile.monthlyAllowance.toString());
   const [currency] = useState(userProfile.currency);
 
-  const [isSaved, setIsSaved] = useState(false);
+  const [isSaved, setIsSaved] = useState(() => justSaved);
+
+  useEffect(() => {
+    if (!isSaved) return;
+    const timer = setTimeout(() => {
+      justSaved = false;
+      setIsSaved(false);
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [isSaved]);
   const [isResetDone, setIsResetDone] = useState(false);
 
   const handleSave = (e: React.FormEvent) => {
@@ -43,8 +60,8 @@ export default function SettingsPage() {
       currency,
     });
 
+    justSaved = true;
     setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 2500);
   };
 
   const handleResetData = () => {
@@ -135,10 +152,10 @@ export default function SettingsPage() {
             </div>
 
             <div className="flex items-center gap-1.5 pt-2 border-t border-[var(--color-border)]">
-              <span className="w-4 h-4 rounded-full bg-[#0B0F19] border border-white/20" />
-              <span className="w-4 h-4 rounded-full bg-[#111827] border border-white/20" />
-              <span className="w-4 h-4 rounded-full bg-[#14B8A6]" />
-              <span className="w-4 h-4 rounded-full bg-[#6366F1]" />
+              <span className="w-4 h-4 rounded-full bg-[#070707] border border-white/20" />
+              <span className="w-4 h-4 rounded-full bg-[#11100f] border border-white/20" />
+              <span className="w-4 h-4 rounded-full bg-[#FF7A00]" />
+              <span className="w-4 h-4 rounded-full bg-[#FACC15]" />
             </div>
           </button>
 
@@ -165,15 +182,15 @@ export default function SettingsPage() {
                 )}
               </div>
               <p className="text-[11px] text-[var(--color-text-secondary)] mb-3 leading-relaxed">
-                Crisp neutral grey canvas with high readability and calm teal accents.
+                Crisp neutral grey canvas with high readability and warm orange accents.
               </p>
             </div>
 
             <div className="flex items-center gap-1.5 pt-2 border-t border-[var(--color-border)]">
-              <span className="w-4 h-4 rounded-full bg-[#F8FAFC] border border-black/20" />
+              <span className="w-4 h-4 rounded-full bg-[#faf8f5] border border-black/20" />
               <span className="w-4 h-4 rounded-full bg-[#FFFFFF] border border-black/20" />
-              <span className="w-4 h-4 rounded-full bg-[#0D9488]" />
-              <span className="w-4 h-4 rounded-full bg-[#4F46E5]" />
+              <span className="w-4 h-4 rounded-full bg-[#c25400]" />
+              <span className="w-4 h-4 rounded-full bg-[#a16207]" />
             </div>
           </button>
         </div>
@@ -237,6 +254,9 @@ export default function SettingsPage() {
                 onChange={(e) => setAcademicYear(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-[var(--color-text-contrast)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus-ring)]"
               >
+                {!/\((Freshman|Sophomore|Junior|Senior)\)|Master/.test(academicYear) && (
+                  <option value={academicYear}>{academicYear}</option>
+                )}
                 <option value="1st Year (Freshman)">1st Year (Freshman)</option>
                 <option value="2nd Year (Sophomore)">2nd Year (Sophomore)</option>
                 <option value="3rd Year (Junior)">3rd Year (Junior)</option>

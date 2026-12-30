@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PlusCircle, CheckCircle2, AlertTriangle, ShieldAlert, ArrowUpRight } from 'lucide-react';
 import { useApp } from '@/lib/AppContext';
 import { TransactionCategory, PaymentMethod } from '@/types';
+import { CATEGORIES, PAYMENT_METHODS, DEMO_TODAY, checkPaymentLimits } from '@/lib/finance';
 
 const presets: { label: string; title: string; amount: number; category: TransactionCategory; method: PaymentMethod }[] = [
   { label: 'Chai & Snacks ₹40', title: 'Campus Canteen Chai & Samosa', amount: 40, category: 'Food & Dining', method: 'UPI' },
@@ -14,21 +15,8 @@ const presets: { label: string; title: string; amount: number; category: Transac
   { label: 'Xerox / Notes ₹90', title: 'Lecture Notes & Printout', amount: 90, category: 'Academic & Books', method: 'Cash' },
 ];
 
-const categories: TransactionCategory[] = [
-  'Food & Dining',
-  'Rent & Hostel',
-  'Academic & Books',
-  'Travel & Transit',
-  'Entertainment & Social',
-  'Personal Care & Health',
-  'Utilities & Subscriptions',
-  'Miscellaneous',
-];
-
-const paymentMethods: PaymentMethod[] = ['UPI', 'Cash', 'Debit Card', 'Credit Card', 'Net Banking'];
-
 export function QuickAddTransaction() {
-  const { addTransaction, paymentLimits, connectedApps, formatCurrency } = useApp();
+  const { addTransaction, transactions, paymentLimits, connectedApps, formatCurrency } = useApp();
 
   const [type, setType] = useState<'expense' | 'income'>('expense');
   const [title, setTitle] = useState('');
@@ -36,19 +24,24 @@ export function QuickAddTransaction() {
   const [category, setCategory] = useState<TransactionCategory>('Food & Dining');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('UPI');
   const [appSource, setAppSource] = useState('Google Pay');
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(DEMO_TODAY);
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
   const parsedAmount = parseFloat(amount) || 0;
-  const todaySpentTotal = connectedApps.reduce((acc, a) => acc + a.dailySpent, 0);
-  const monthSpentTotal = connectedApps.reduce((acc, a) => acc + a.monthlySpent, 0);
-  const overSingleLimit = type === 'expense' && parsedAmount > paymentLimits.perTransactionLimit;
-  const overDailyLimit = type === 'expense' && todaySpentTotal + parsedAmount > paymentLimits.dailyLimit;
-  const overMonthlyLimit = type === 'expense' && monthSpentTotal + parsedAmount > paymentLimits.monthlyLimit;
-  const overAnyLimit = overSingleLimit || overDailyLimit || overMonthlyLimit;
-  const connectedUpiApps = connectedApps.filter((a) => a.connected);
+  const limitWarning =
+    type === 'expense' && parsedAmount > 0
+      ? checkPaymentLimits(parsedAmount, date, transactions, paymentLimits, formatCurrency)
+      : null;
+  const connectedUpiApps = connectedApps.filter((a) => a.connected && a.providerType !== 'Card');
+  const selectedApp = connectedUpiApps.find((a) => a.name === appSource)?.name ?? connectedUpiApps[0]?.name;
+
+  useEffect(() => {
+    if (!successMsg) return;
+    const timer = setTimeout(() => setSuccessMsg(''), 3000);
+    return () => clearTimeout(timer);
+  }, [successMsg]);
 
   const applyPreset = (p: (typeof presets)[number]) => {
     setType('expense');
@@ -73,13 +66,8 @@ export function QuickAddTransaction() {
       setError('Please enter an amount greater than ₹0.');
       return;
     }
-    if (overAnyLimit && paymentLimits.blockOverLimit) {
-      const reason = overSingleLimit
-        ? `${formatCurrency(parsedAmount)} exceeds your ${formatCurrency(paymentLimits.perTransactionLimit)} per-transaction limit.`
-        : overDailyLimit
-        ? `Daily spend would reach ${formatCurrency(todaySpentTotal + parsedAmount)}, exceeding your ${formatCurrency(paymentLimits.dailyLimit)} daily limit.`
-        : `Monthly spend would reach ${formatCurrency(monthSpentTotal + parsedAmount)}, exceeding your ${formatCurrency(paymentLimits.monthlyLimit)} monthly cap.`;
-      setError(`Blocked by Payment Guardrail: ${reason}`);
+    if (limitWarning && paymentLimits.blockOverLimit) {
+      setError(`Blocked by Payment Guardrail: ${limitWarning}`);
       return;
     }
 
@@ -89,7 +77,7 @@ export function QuickAddTransaction() {
       category,
       type,
       paymentMethod,
-      appSource: paymentMethod === 'UPI' ? appSource : undefined,
+      appSource: paymentMethod === 'UPI' ? selectedApp : undefined,
       date,
       notes: notes.trim() || undefined,
     });
@@ -98,7 +86,6 @@ export function QuickAddTransaction() {
     setTitle('');
     setAmount('');
     setNotes('');
-    setTimeout(() => setSuccessMsg(''), 3000);
   };
 
   return (
@@ -185,7 +172,7 @@ export function QuickAddTransaction() {
           </motion.div>
         )}
 
-        {!error && overAnyLimit && (
+        {!error && limitWarning && (
           <motion.div
             key="warn"
             initial={{ opacity: 0, y: -6 }}
@@ -196,7 +183,7 @@ export function QuickAddTransaction() {
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>
-                Heads up: this expense exceeds your configured {overSingleLimit ? 'per-transaction' : overDailyLimit ? 'daily' : 'monthly'} payment limit.
+                Heads up: {limitWarning}
               </span>
             </div>
             <Link href="/payments" className="underline font-semibold shrink-0">
@@ -244,7 +231,10 @@ export function QuickAddTransaction() {
             step="any"
             placeholder="150"
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            onChange={(e) => {
+              setAmount(e.target.value);
+              setError('');
+            }}
             className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-sm text-[var(--color-text-contrast)] placeholder-[var(--color-text-muted)] font-mono tabular-nums focus:outline-none focus:border-[var(--color-primary)]/60"
           />
         </div>
@@ -258,7 +248,7 @@ export function QuickAddTransaction() {
             onChange={(e) => setCategory(e.target.value as TransactionCategory)}
             className="w-full px-3 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-sm text-[var(--color-text-contrast)] focus:outline-none focus:border-[var(--color-primary)]/60"
           >
-            {categories.map((c) => (
+            {CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
@@ -275,7 +265,7 @@ export function QuickAddTransaction() {
             onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
             className="w-full px-3 py-2.5 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-sm text-[var(--color-text-contrast)] focus:outline-none focus:border-[var(--color-primary)]/60"
           >
-            {paymentMethods.map((m) => (
+            {PAYMENT_METHODS.map((m) => (
               <option key={m} value={m}>
                 {m}
               </option>
@@ -300,7 +290,7 @@ export function QuickAddTransaction() {
               Connected UPI App
             </label>
             <select
-              value={appSource}
+              value={selectedApp}
               onChange={(e) => setAppSource(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-[var(--color-input-border)] bg-[var(--color-input-bg)] text-xs text-[var(--color-text)] focus:outline-none focus:border-[var(--color-primary)]/60"
             >
