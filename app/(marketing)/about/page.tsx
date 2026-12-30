@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -83,11 +82,9 @@ export default function AboutPage() {
 
         {/* CTA */}
         <div className="text-center pt-4">
-          <Link href="/signup">
-            <Button variant="primary" size="lg" icon={<ArrowRight className="w-5 h-5 ml-1" />}>
-              Get Started Free
-            </Button>
-          </Link>
+          <Button href="/signup" variant="primary" size="lg" icon={<ArrowRight className="w-5 h-5 ml-1" />}>
+            Get Started Free
+          </Button>
         </div>
       </div>
     </div>

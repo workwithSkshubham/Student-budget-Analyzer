@@ -52,7 +52,7 @@ export default function ContactPage() {
 
         <Card className="p-6 sm:p-8 border-[var(--color-card-border)] bg-[var(--color-card)] shadow-md">
           {submitted ? (
-            <div className="text-center py-10 space-y-4 animate-in fade-in">
+            <div className="text-center py-10 space-y-4 anim-fade">
               <div className="w-14 h-14 rounded-full bg-[var(--color-positive-bg)] text-[var(--color-positive)] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>

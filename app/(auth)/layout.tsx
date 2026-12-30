@@ -1,46 +1,36 @@
 import React from 'react';
 import Link from 'next/link';
-import { Wallet, ArrowLeft, ShieldCheck } from 'lucide-react';
-import { ThemeToggle } from '@/components/theme/ThemeToggle';
+import { ArrowLeft } from 'lucide-react';
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[var(--color-background)] text-[var(--color-text)] flex flex-col justify-between py-10 px-4 sm:px-6 lg:px-8">
-      {/* Top Header */}
-      <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-primary)] shadow-xs group-hover:scale-105 transition-transform">
-            <Wallet className="w-5 h-5 text-[var(--color-primary)]" />
+    <div className="min-h-screen bg-[var(--color-background)] text-[var(--color-text)] flex flex-col">
+      {/* Top bar */}
+      <div className="flex items-center justify-between px-6 py-5 border-b border-[var(--color-border)]">
+        <Link href="/" className="flex items-center gap-2 group">
+          <div className="w-7 h-7 rounded-lg bg-[var(--color-primary)] flex items-center justify-center group-hover:scale-105 transition-transform">
+            <span className="text-[var(--color-text-on-primary)] font-black text-xs tracking-tighter">S</span>
           </div>
-          <div>
-            <span className="text-base font-bold tracking-tight text-[var(--color-text-contrast)] block leading-tight">
-              Student Budget<span className="text-[var(--color-primary)]">.</span>
-            </span>
-          </div>
+          <span className="text-sm font-semibold tracking-tight text-[var(--color-text-contrast)]">Spendly</span>
         </Link>
 
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-contrast)] transition-colors font-mono"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Home</span>
-          </Link>
-        </div>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back
+        </Link>
       </div>
 
-      {/* Main Form Center */}
-      <div className="my-auto py-8">{children}</div>
+      {/* Center form */}
+      <div className="flex-1 flex items-center justify-center px-4 py-16">
+        {children}
+      </div>
 
-      {/* Bottom Footer Notice */}
-      <div className="max-w-md mx-auto text-center space-y-2 text-xs text-[var(--color-text-muted)] font-mono">
-        <div className="flex items-center justify-center gap-1.5 font-medium text-[var(--color-text-secondary)]">
-          <ShieldCheck className="w-4 h-4 text-[var(--color-primary)]" />
-          <span>Interactive Student FinTech Workspace</span>
-        </div>
-        <p>Zero bank credentials or sensitive KYC documents required.</p>
+      {/* Bottom note */}
+      <div className="px-6 py-5 border-t border-[var(--color-border)] text-center text-[11px] text-[var(--color-text-muted)]">
+        No bank credentials · Local storage only · Educational tool
       </div>
     </div>
   );

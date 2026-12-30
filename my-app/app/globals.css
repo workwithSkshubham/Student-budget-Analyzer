@@ -1,0 +1,292 @@
+@import "tailwindcss";
+
+/* =====================================================================
+   SPENDLY — BLACK, ORANGE & YELLOW DESIGN SYSTEM
+   Sleek obsidian black surfaces with vibrant orange & amber-yellow accents
+   ===================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Core Surfaces — deep obsidian black layered depths */
+  --color-background: #070707;
+  --color-surface: #0f0e0d;
+  --color-surface-elevated: #171513;
+  --color-card: #11100f;
+  --color-card-border: #221d18;
+  --color-border: #1e1a16;
+  --color-border-hover: #362c22;
+  --color-border-subtle: #141210;
+
+  /* Typography */
+  --color-text: #f0ede8;
+  --color-text-contrast: #ffffff;
+  --color-text-secondary: #9c948b;
+  --color-text-muted: #635d56;
+  --color-text-on-primary: #070707;
+  --color-text-on-secondary: #f0ede8;
+  --color-text-on-accent: #070707;
+
+  /* Signature Accents: Vibrant Orange + Electric Yellow */
+  --color-primary: #FF7A00;
+  --color-primary-hover: #FF9500;
+  --color-primary-dim: rgba(255, 122, 0, 0.13);
+  --color-primary-glow: rgba(250, 204, 21, 0.08);
+  --color-secondary: #171513;
+  --color-accent: #FACC15;
+
+  /* Status Colors */
+  --color-positive: #4ADE80;
+  --color-positive-bg: rgba(74, 222, 128, 0.09);
+  --color-warning: #FACC15;
+  --color-warning-bg: rgba(250, 204, 21, 0.1);
+  --color-negative: #F87171;
+  --color-negative-bg: rgba(248, 113, 113, 0.09);
+
+  /* Inputs */
+  --color-input-bg: #0f0e0d;
+  --color-input-border: #26211c;
+  --color-focus-ring: #FF7A00;
+}
+
+/* =====================================================================
+   BASE STYLES
+   ===================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--color-background);
+  color: var(--color-text);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+  letter-spacing: -0.01em;
+}
+
+/* Selection */
+::selection {
+  background: rgba(255, 122, 0, 0.28);
+  color: var(--color-text-contrast);
+}
+
+/* Tabular nums for financial data */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+   SCROLLBARS — ultra thin, dark
+   ===================================================================== */
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2b241d;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FF7A00;
+}
+
+/* =====================================================================
+   UTILITY CLASSES
+   ===================================================================== */
+
+/* Glass card */
+.glass-card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--color-card-border);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Photon card */
+.photon-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-card-border);
+  border-radius: 14px;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.photon-card:hover {
+  border-color: var(--color-border-hover);
+}
+
+/* Orange-to-Yellow Gradient Utilities */
+.text-accent-gradient {
+  background: linear-gradient(135deg, #FF7A00 0%, #FFB800 55%, #FACC15 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-accent-gradient {
+  background: linear-gradient(135deg, #FF7A00 0%, #FACC15 100%);
+}
+
+/* Badge utility */
+.sample-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.65rem;
+  font-weight: 500;
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  letter-spacing: 0.02em;
+}
+
+/* Accent dot */
+.accent-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  display: inline-block;
+}
+
+/* =====================================================================
+   TICKER / MARQUEE ANIMATION
+   ===================================================================== */
+
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* =====================================================================
+   FADE / SLIDE ANIMATIONS
+   ===================================================================== */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Stagger delays */
+.delay-100 { animation-delay: 0.1s; opacity: 0; }
+.delay-200 { animation-delay: 0.2s; opacity: 0; }
+.delay-300 { animation-delay: 0.3s; opacity: 0; }
+.delay-400 { animation-delay: 0.4s; opacity: 0; }
+.delay-500 { animation-delay: 0.5s; opacity: 0; }
+.delay-600 { animation-delay: 0.6s; opacity: 0; }
+
+/* =====================================================================
+   GLOW EFFECT FOR ACCENT ELEMENTS
+   ===================================================================== */
+
+.accent-glow {
+  box-shadow: 0 0 28px rgba(255, 122, 0, 0.22), 0 0 10px rgba(250, 204, 21, 0.12);
+}
+
+.text-accent-glow {
+  text-shadow: 0 0 24px rgba(255, 122, 0, 0.45);
+}
+
+/* =====================================================================
+   GRID PATTERN BACKGROUND
+   ===================================================================== */
+
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(255,122,0,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,122,0,0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dot-bg {
+  background-image: radial-gradient(rgba(250,204,21,0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* =====================================================================
+   HORIZONTAL RULE
+   ===================================================================== */
+
+.photon-divider {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-border), transparent);
+}
+
+/* =====================================================================
+   SMOOTH TRANSITIONS
+   ===================================================================== */
+
+a, button {
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, opacity 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+/* =====================================================================
+   FOCUS STYLES
+   ===================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* =====================================================================
+   REDUCED MOTION
+   ===================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

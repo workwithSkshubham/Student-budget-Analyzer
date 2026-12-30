@@ -5,55 +5,69 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { useApp } from '@/lib/AppContext';
+import { DAYS_ELAPSED, DEMO_TODAY, percent, sumAmounts, expensesIn } from '@/lib/finance';
 
 export default function AnalyticsPage() {
   const {
+    transactions,
     budgetCategories,
+    totalIncome,
     totalExpenses,
     formatCurrency,
   } = useApp();
 
   const [activeRange, setActiveRange] = useState<'this-month' | 'last-3-months'>('this-month');
+  const isTerm = activeRange === 'last-3-months';
 
-  // Daily spending data model (last 7 days)
-  const dailySpendData = [
-    { day: 'Mon 16', amount: 680, label: 'Grocery Market' },
-    { day: 'Tue 17', amount: 120, label: 'Canteen Snack' },
-    { day: 'Wed 18', amount: 260, label: 'Pharmacy Essentials' },
-    { day: 'Thu 19', amount: 90, label: 'Tea & Xerox' },
-    { day: 'Fri 20', amount: 340, label: 'Late Night Delivery' },
-    { day: 'Sat 21', amount: 210, label: 'Weekend Transit' },
-    { day: 'Sun 22', amount: 150, label: 'Study Group Coffee' },
-  ];
+  // Last 7 days, straight from the ledger
+  const dailySpendData = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(`${DEMO_TODAY}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - (6 - i));
+    const day = `${d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })} ${d.getUTCDate()}`;
+    return { day, amount: sumAmounts(expensesIn(transactions, d.toISOString().slice(0, 10))) };
+  });
 
-  const maxDaily = Math.max(...dailySpendData.map((d) => d.amount));
+  const maxDaily = Math.max(1, ...dailySpendData.map((d) => d.amount));
+  const byAmount = [...dailySpendData].sort((a, b) => b.amount - a.amount);
+  const highest = byAmount[0];
+  const lowest = byAmount[byAmount.length - 1];
 
-  // Monthly trend comparison
+  // Earlier months are fixed history; November is live
   const monthlyTrends = [
     { month: 'September', budget: 18000, spent: 15400 },
     { month: 'October', budget: 18000, spent: 16800 },
-    { month: 'November (Current)', budget: 18000, spent: 11885 },
+    { month: 'November (Current)', budget: totalIncome, spent: totalExpenses },
   ];
+
+  const rangeSpent = isTerm ? sumAmounts(monthlyTrends.map((m) => ({ amount: m.spent }))) : totalExpenses;
+  const rangeBudget = isTerm ? monthlyTrends.reduce((a, m) => a + m.budget, 0) : totalIncome;
+  const rangeDays = isTerm ? 30 + 31 + DAYS_ELAPSED : DAYS_ELAPSED;
+
+  const largest = [...budgetCategories].sort((a, b) => b.spent - a.spent)[0];
+  const food = budgetCategories.find((c) => c.category === 'Food & Dining');
 
   return (
     <div className="space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--color-text-contrast)] tracking-tight">
-            Spending Analytics & Insights
-          </h1>
-          <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-0.5 font-mono">
-            Visualize your campus cashflow patterns, daily burn rates, and savings trends
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[var(--color-text-contrast)] tracking-tight">
+              Spending Analytics
+            </h1>
+            <span className="sample-badge">[Sample data]</span>
+          </div>
+          <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-0.5">
+            Understand your daily spending pace, category shares, and semester trends
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-[var(--color-surface)] p-1 rounded-xl text-xs font-semibold border border-[var(--color-border)]">
+        <div className="flex items-center gap-1.5 bg-[var(--color-surface)] p-1 rounded-xl text-xs font-medium border border-[var(--color-border)]">
           <button
             onClick={() => setActiveRange('this-month')}
             className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
               activeRange === 'this-month'
-                ? 'bg-[var(--color-card)] text-[var(--color-primary)] font-bold shadow-xs'
+                ? 'bg-[var(--color-card)] text-[var(--color-primary)] font-semibold shadow-xs'
                 : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-contrast)]'
             }`}
           >
@@ -63,7 +77,7 @@ export default function AnalyticsPage() {
             onClick={() => setActiveRange('last-3-months')}
             className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
               activeRange === 'last-3-months'
-                ? 'bg-[var(--color-card)] text-[var(--color-primary)] font-bold shadow-xs'
+                ? 'bg-[var(--color-card)] text-[var(--color-primary)] font-semibold shadow-xs'
                 : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-contrast)]'
             }`}
           >
@@ -75,36 +89,36 @@ export default function AnalyticsPage() {
       {/* Row 1: Key Performance Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-5 border-[var(--color-card-border)] bg-[var(--color-card)]">
-          <span className="text-xs font-semibold text-[var(--color-text-muted)] font-mono uppercase">Average Daily Burn</span>
-          <div className="text-2xl font-bold text-[var(--color-text-contrast)] mt-1.5 font-mono">
-            {formatCurrency(Math.round(totalExpenses / 22))}
+          <span className="text-xs font-medium text-[var(--color-text-secondary)]">Daily Spending Pace</span>
+          <div className="text-2xl font-bold text-[var(--color-text-contrast)] mt-1.5 tabular-nums font-mono">
+            {formatCurrency(Math.round(rangeSpent / rangeDays))}
           </div>
-          <span className="text-[11px] text-[var(--color-text-secondary)] mt-1 block font-mono">
-            Across 22 days elapsed
+          <span className="text-[11px] text-[var(--color-text-muted)] mt-1 block">
+            Average across {rangeDays} days elapsed
           </span>
         </Card>
 
         <Card className="p-5 border-[var(--color-card-border)] bg-[var(--color-card)]">
-          <span className="text-xs font-semibold text-[var(--color-text-muted)] font-mono uppercase">Top Outflow Category</span>
-          <div className="text-2xl font-bold text-[var(--color-text-contrast)] mt-1.5">Rent & PG</div>
-          <span className="text-[11px] text-[var(--color-text-secondary)] mt-1 block font-mono">
-            ₹6,500 (54% of total spent)
+          <span className="text-xs font-medium text-[var(--color-text-secondary)]">Largest Expense Category</span>
+          <div className="text-2xl font-bold text-[var(--color-text-contrast)] mt-1.5">{largest?.spent ? largest.category : '—'}</div>
+          <span className="text-[11px] text-[var(--color-text-muted)] mt-1 block tabular-nums">
+            {formatCurrency(largest?.spent ?? 0)} ({percent(largest?.spent ?? 0, totalExpenses)}% of this month)
           </span>
         </Card>
 
         <Card className="p-5 border-[var(--color-card-border)] bg-[var(--color-card)]">
-          <span className="text-xs font-semibold text-[var(--color-text-muted)] font-mono uppercase">Highest Discretionary</span>
-          <div className="text-2xl font-bold text-[var(--color-warning)] mt-1.5">Dining & Mess</div>
-          <span className="text-[11px] text-[var(--color-text-secondary)] mt-1 block font-mono">
-            ₹4,005 across 4 orders
+          <span className="text-xs font-medium text-[var(--color-text-secondary)]">Food & Mess Spend</span>
+          <div className="text-2xl font-bold text-[var(--color-warning)] mt-1.5 tabular-nums">{formatCurrency(food?.spent ?? 0)}</div>
+          <span className="text-[11px] text-[var(--color-text-muted)] mt-1 block">
+            {percent(food?.spent ?? 0, food?.allocated ?? 0)}% of food allocation
           </span>
         </Card>
 
         <Card className="p-5 border-[var(--color-card-border)] bg-[var(--color-card)]">
-          <span className="text-xs font-semibold text-[var(--color-text-muted)] font-mono uppercase">Net Monthly Savings Rate</span>
-          <div className="text-2xl font-bold text-[var(--color-primary)] mt-1.5 font-mono">34%</div>
-          <span className="text-[11px] text-[var(--color-positive)] font-medium mt-1 block font-mono">
-            Strong buffer retained
+          <span className="text-xs font-medium text-[var(--color-text-secondary)]">Estimated Savings Rate</span>
+          <div className="text-2xl font-bold text-[var(--color-primary)] mt-1.5 font-mono tabular-nums">{Math.max(0, percent(rangeBudget - rangeSpent, rangeBudget))}%</div>
+          <span className="text-[11px] text-[var(--color-positive)] font-medium mt-1 block">
+            Safe buffer retained
           </span>
         </Card>
       </div>
@@ -114,14 +128,14 @@ export default function AnalyticsPage() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h3 className="text-base font-bold text-[var(--color-text-contrast)]">
-              Daily Spending Trends (Past 7 Days)
+              Daily Spending Pace (Past 7 Days)
             </h3>
-            <p className="text-xs text-[var(--color-text-secondary)] font-mono">
-              Daily disbursements across canteen, transit, and campus errands
+            <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
+              Daily disbursements across mess, transit, stationery, and errands
             </p>
           </div>
-          <Badge variant="navy" size="sm">
-            Past Week
+          <Badge variant="default" size="sm">
+            Past 7 Days
           </Badge>
         </div>
 
@@ -131,14 +145,14 @@ export default function AnalyticsPage() {
             const heightPct = Math.round((item.amount / maxDaily) * 100);
             return (
               <div key={idx} className="flex flex-col items-center h-full justify-end group">
-                <span className="text-[10px] font-mono text-[var(--color-text-muted)] mb-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="text-[10px] font-mono text-[var(--color-text-muted)] mb-1 opacity-0 group-hover:opacity-100 transition-opacity tabular-nums">
                   {formatCurrency(item.amount)}
                 </span>
                 <div
-                  className="w-full max-w-[42px] bg-[var(--color-primary)] rounded-t-lg transition-all duration-300 group-hover:brightness-110 group-hover:scale-y-105"
-                  style={{ height: `${Math.max(15, heightPct)}%` }}
+                  className="w-full max-w-[42px] bg-[var(--color-primary)] rounded-t-lg transition-[height,filter] duration-500 ease-out group-hover:brightness-110"
+                  style={{ height: `${Math.max(2, heightPct * 0.7)}%` }}
                 />
-                <span className="text-[11px] font-semibold text-[var(--color-text-contrast)] mt-2 truncate w-full text-center font-mono">
+                <span className="text-[11px] font-medium text-[var(--color-text-contrast)] mt-2 truncate w-full text-center">
                   {item.day.split(' ')[0]}
                 </span>
               </div>
@@ -146,9 +160,9 @@ export default function AnalyticsPage() {
           })}
         </div>
 
-        <div className="mt-3 flex items-center justify-between text-xs text-[var(--color-text-secondary)] font-mono">
-          <span>Peak: Mon Grocery ({formatCurrency(680)})</span>
-          <span>Lowest: Thu Xerox ({formatCurrency(90)})</span>
+        <div className="mt-3 flex items-center justify-between text-xs text-[var(--color-text-secondary)]">
+          <span>Highest: {highest.day} ({formatCurrency(highest.amount)})</span>
+          <span>Lowest: {lowest.day} ({formatCurrency(lowest.amount)})</span>
         </div>
       </Card>
 
@@ -163,12 +177,12 @@ export default function AnalyticsPage() {
             {budgetCategories
               .filter((c) => c.spent > 0)
               .map((c) => {
-                const sharePct = Math.round((c.spent / totalExpenses) * 100);
+                const sharePct = percent(c.spent, totalExpenses);
                 return (
                   <div key={c.category} className="space-y-1">
-                    <div className="flex justify-between text-xs font-medium">
+                    <div className="flex justify-between text-xs">
                       <span className="text-[var(--color-text-contrast)] font-medium">{c.category}</span>
-                      <span className="text-[var(--color-text-contrast)] font-bold font-mono">
+                      <span className="text-[var(--color-text-contrast)] font-medium tabular-nums font-mono">
                         {formatCurrency(c.spent)} ({sharePct}%)
                       </span>
                     </div>
@@ -182,16 +196,16 @@ export default function AnalyticsPage() {
         {/* Month-Over-Month Comparison */}
         <Card className="p-6 border-[var(--color-card-border)] bg-[var(--color-card)]">
           <h3 className="text-base font-bold text-[var(--color-text-contrast)] mb-4">
-            Month-Over-Month Trajectory
+            Monthly Spending Comparison
           </h3>
           <div className="space-y-4">
             {monthlyTrends.map((m, i) => {
-              const utilPct = Math.round((m.spent / m.budget) * 100);
+              const utilPct = percent(m.spent, m.budget);
               return (
                 <div key={i} className="p-3.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-[var(--color-text-contrast)]">{m.month}</span>
-                    <span className="font-mono text-[var(--color-text-secondary)]">
+                    <span className="font-semibold text-[var(--color-text-contrast)]">{m.month}</span>
+                    <span className="tabular-nums font-mono text-[var(--color-text-secondary)]">
                       {formatCurrency(m.spent)} / {formatCurrency(m.budget)}
                     </span>
                   </div>
@@ -200,10 +214,10 @@ export default function AnalyticsPage() {
                     color={utilPct > 90 ? 'bg-[var(--color-warning)]' : 'bg-[var(--color-primary)]'}
                     height="sm"
                   />
-                  <div className="flex justify-between text-[11px] text-[var(--color-text-muted)] font-mono">
-                    <span>Utilization: {utilPct}%</span>
+                  <div className="flex justify-between text-[11px] text-[var(--color-text-muted)]">
+                    <span>Used: {utilPct}%</span>
                     <span>
-                      Saved: <strong className="text-[var(--color-primary)]">{formatCurrency(m.budget - m.spent)}</strong>
+                      Saved: <strong className="text-[var(--color-primary)] tabular-nums">{formatCurrency(m.budget - m.spent)}</strong>
                     </span>
                   </div>
                 </div>
